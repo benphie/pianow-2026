@@ -71,6 +71,7 @@ test('no invented teachers are shown before anyone has joined', async ({ page })
 })
 
 test('every lesson opens the lesson it names, without invented teachers or students', async ({ page }) => {
+  test.slow() // Opens many pages
   await page.goto('/lessons')
   await expect(page.getByText(/students|with Jazz Master/)).toHaveCount(0)
   const links = await page
@@ -438,6 +439,7 @@ test('the shop shows no ratings or reviews, because nobody can leave one', async
 const shopSections = ['/shop', '/shop/pianos', '/shop/guitars', '/shop/drums', '/shop/audio', '/shop/accessories', '/shop/instruments']
 
 test('products open their own page from every part of the shop and the home page', async ({ page }) => {
+  test.slow() // Opens many pages
   for (const path of ['/', ...shopSections]) {
     await page.goto(path)
     const titles = page.locator('main a[href^="/shop/product/"]').filter({ has: page.locator('h3') })

@@ -177,22 +177,13 @@ function toUser(row: any): User {
   };
 }
 
+// Throws when the database can't be read, because the site signs out anyone whose account isn't found
 async function getUserRow(id: string): Promise<any> {
-  if (isSupabaseConfigured) {
-    try {
-      const { data, error } = await supabase
-        .from('users')
-        .select('*')
-        .eq('id', id)
-        .maybeSingle()
+  if (!isSupabaseConfigured) return findMockUserById(id);
 
-      if (!error && data) return data;
-    } catch (e) {
-      console.warn('Supabase getUserById failed, using fallback:', e)
-    }
-  }
-
-  return findMockUserById(id);
+  const { data, error } = await supabase.from('users').select('*').eq('id', id).maybeSingle();
+  if (error) throw new Error(`Failed to read account: ${error.message}`);
+  return data;
 }
 
 export async function getUserById(id: string): Promise<User | null> {
@@ -213,112 +204,51 @@ export async function getSignedInUser(id: string, issuedAt = 0): Promise<User | 
 export async function getUserByEmail(email: string): Promise<User & { password: string } | null> {
   const normalizedEmail = email.toLowerCase().trim();
 
-  if (isSupabaseConfigured) {
-    try {
-      const { data, error } = await supabase
-        .from('users')
-        .select('*')
-        .eq('email', normalizedEmail)
-        .maybeSingle()
-      
-      if (!error && data) {
-        return {
-          id: data.id,
-          email: data.email,
-          name: data.name,
-          password: data.password_hash || data.password,
-          avatar: data.avatar,
-          role: data.role,
-          createdAt: data.created_at,
-          updatedAt: data.updated_at,
-        }
-      }
-    } catch (e) {
-      console.warn('Supabase getUserByEmail failed, using fallback:', e)
-    }
+  if (!isSupabaseConfigured) {
+    const user = mockUsers.get(normalizedEmail);
+    return user ? { ...toUser(user), password: user.password } : null;
   }
 
-  const user = mockUsers.get(normalizedEmail);
-  if (!user) return null;
-  
-  return {
-    id: user.id,
-    email: user.email,
-    name: user.name,
-    password: user.password,
-    avatar: user.avatar,
-    role: user.role,
-    createdAt: user.created_at,
-    updatedAt: user.updated_at,
-  };
+  const { data, error } = await supabase.from('users').select('*').eq('email', normalizedEmail).maybeSingle();
+  if (error) throw new Error(`Failed to find account: ${error.message}`);
+  return data ? { ...toUser(data), password: data.password_hash } : null;
 }
 
 export async function createUser(userData: {
   email: string
   name: string
   password_hash: string
-  role?: string
+  role?: User['role']
   avatar?: string
 }): Promise<User> {
-  const avatar = userData.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(userData.email)}`
-  const role = userData.role || 'user'
-  const normalizedEmail = userData.email.toLowerCase().trim()
-
-  if (isSupabaseConfigured) {
-    try {
-      const { data, error } = await supabase
-        .from('users')
-        .insert({
-          email: normalizedEmail,
-          name: userData.name,
-          password_hash: userData.password_hash,
-          avatar,
-          role,
-        })
-        .select('*')
-        .single()
-
-      if (!error && data) {
-        const user: User = {
-          id: data.id,
-          email: data.email,
-          name: data.name,
-          avatar: data.avatar,
-          role: data.role,
-          createdAt: data.created_at,
-          updatedAt: data.updated_at,
-        }
-        mockUsers.set(normalizedEmail, {
-          ...user,
-          password: userData.password_hash,
-        })
-        return user
-      }
-    } catch (e) {
-      console.warn('Supabase createUser failed, using fallback:', e)
-    }
+  const email = userData.email.toLowerCase().trim()
+  const details = {
+    email,
+    name: userData.name,
+    avatar: userData.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(userData.email)}`,
+    role: userData.role || 'user',
   }
 
-  const id = Math.random().toString(36).substring(7);
+  if (isSupabaseConfigured) {
+    const { data, error } = await supabase
+      .from('users')
+      .insert({ ...details, password_hash: userData.password_hash })
+      .select('*')
+      .single()
+    if (error) throw new Error(`Failed to create account: ${error.message}`);
+    return toUser(data);
+  }
+
+  const now = new Date().toISOString();
   const user = {
-    id,
-    email: normalizedEmail,
-    name: userData.name,
+    ...details,
+    id: Math.random().toString(36).substring(7),
     password: userData.password_hash,
-    avatar,
-    role: (role as any),
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
+    created_at: now,
+    updated_at: now,
   };
-  
-  mockUsers.set(normalizedEmail, user);
-  
-  const { password, ...userWithoutPassword } = user;
-  return {
-    ...userWithoutPassword,
-    createdAt: user.created_at,
-    updatedAt: user.updated_at,
-  };
+  mockUsers.set(email, user);
+  return toUser(user);
 }
 
 function findMockUserById(id: string) {
