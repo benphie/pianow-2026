@@ -345,3 +345,12 @@ test('checkout sends signed-out visitors to the login page', async ({ page }) =>
 
   await expect(page).toHaveURL(/\/auth\/login\?redirect=/)
 })
+
+test('the shop shows no ratings or reviews, because nobody can leave one', async ({ page }) => {
+  for (const path of ['/shop', '/shop/pianos', '/shop/deals', '/shop/product/1']) {
+    await page.goto(path)
+    await expect(page.locator('h1').first()).toBeVisible()
+    await expect(page.locator('main .lucide-star')).toHaveCount(0)
+    await expect(page.locator('main').getByText(/⭐|reviews/i)).toHaveCount(0)
+  }
+})

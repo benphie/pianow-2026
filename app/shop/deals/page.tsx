@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Clock, Star, ShoppingCart } from "lucide-react"
+import { Clock, ShoppingCart } from "lucide-react"
 import Link from "next/link"
 
 export default function DealsPage() {
@@ -13,8 +13,6 @@ export default function DealsPage() {
       salePrice: 699,
       discount: 22,
       image: "/yamaha-piano.png",
-      rating: 4.8,
-      reviews: 245,
       timeLeft: "2 days left",
       description: "88-key weighted action digital piano with authentic sound",
     },
@@ -25,8 +23,6 @@ export default function DealsPage() {
       salePrice: 649,
       discount: 22,
       image: "/electric-guitar.png",
-      rating: 4.9,
-      reviews: 189,
       timeLeft: "5 days left",
       description: "Classic electric guitar with versatile pickup configuration",
     },
@@ -37,8 +33,6 @@ export default function DealsPage() {
       salePrice: 129,
       discount: 24,
       image: "/placeholder-3lbka.png",
-      rating: 4.7,
-      reviews: 567,
       timeLeft: "1 week left",
       description: "Professional monitor headphones for studio and mixing",
     },
@@ -49,8 +43,6 @@ export default function DealsPage() {
       salePrice: 999,
       discount: 17,
       image: "/roland-drums.png",
-      rating: 4.6,
-      reviews: 98,
       timeLeft: "3 days left",
       description: "Complete electronic drum kit with mesh heads and advanced sounds",
     },
@@ -85,11 +77,6 @@ export default function DealsPage() {
                 <div className="flex items-center space-x-2">
                   <span className="text-2xl font-bold text-green-600">${deal.salePrice}</span>
                   <span className="text-lg text-muted-foreground line-through">${deal.originalPrice}</span>
-                </div>
-                <div className="flex items-center text-sm">
-                  <Star className="h-4 w-4 text-yellow-400 mr-1" />
-                  <span>{deal.rating}</span>
-                  <span className="text-muted-foreground ml-1">({deal.reviews})</span>
                 </div>
               </div>
 
