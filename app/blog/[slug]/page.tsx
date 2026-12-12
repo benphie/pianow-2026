@@ -373,11 +373,11 @@ export default function BlogPostDetailPage() {
             </div>
             <h4 className="font-bold text-base">Want to play this live?</h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Explore open church positions, studio session calls, and hotel lounge gigs on the PIANOW Careers board.
+              Read the career guides for session, church, teaching and touring musicians, and prepare for auditions.
             </p>
             <Link href="/careers">
               <Button size="sm" variant="outline" className="rounded-xl text-xs gap-1.5 w-full justify-center">
-                Browse Active Gigs <ChevronRight className="w-3.5 h-3.5" />
+                Read Career Guides <ChevronRight className="w-3.5 h-3.5" />
               </Button>
             </Link>
           </div>

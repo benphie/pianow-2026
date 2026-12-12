@@ -137,7 +137,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/careers" className="text-muted-foreground hover:text-purple-700 transition-colors">
-                  Careers & Gigs
+                  Music Careers
                 </Link>
               </li>
               <li>
