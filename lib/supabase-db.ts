@@ -997,6 +997,35 @@ if (!globalStore.__mockTeacherApplications) {
 }
 const mockTeacherApplications: Map<string, TeacherApplication> = globalStore.__mockTeacherApplications;
 
+function toTeacherApplication(row: any): TeacherApplication {
+  return {
+    id: row.id,
+    userId: row.user_id ?? undefined,
+    firstName: row.first_name,
+    lastName: row.last_name,
+    email: row.email,
+    phone: row.phone,
+    location: row.location,
+    instruments: row.instruments || [],
+    experience: row.experience,
+    education: row.education,
+    certifications: row.certifications,
+    teachingExperience: row.teaching_experience,
+    timezone: row.timezone,
+    availableHours: row.available_hours,
+    preferredAgeGroups: row.preferred_age_groups || [],
+    bio: row.bio,
+    teachingPhilosophy: row.teaching_philosophy,
+    sampleVideoUrl: row.sample_video_url,
+    references: row.references_info,
+    status: row.status,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+// None of these fall back to memory when the database fails: applicants must not be told
+// "submitted", or admins "no applications", when neither is true
 export async function createTeacherApplication(data: Partial<TeacherApplication>): Promise<TeacherApplication> {
   const id = `app-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
   const now = new Date().toISOString();
@@ -1027,194 +1056,93 @@ export async function createTeacherApplication(data: Partial<TeacherApplication>
   };
 
   if (isSupabaseConfigured) {
-    try {
-      const { data: inserted, error } = await supabase
-        .from('teacher_applications')
-        .insert({
-          id,
-          user_id: application.userId || null,
-          first_name: application.firstName,
-          last_name: application.lastName,
-          email: application.email,
-          phone: application.phone,
-          location: application.location,
-          instruments: application.instruments,
-          experience: application.experience,
-          education: application.education,
-          certifications: application.certifications,
-          teaching_experience: application.teachingExperience,
-          timezone: application.timezone,
-          available_hours: application.availableHours,
-          preferred_age_groups: application.preferredAgeGroups,
-          bio: application.bio,
-          teaching_philosophy: application.teachingPhilosophy,
-          sample_video_url: application.sampleVideoUrl,
-          references_info: application.references,
-          status: application.status,
-          created_at: now,
-          updated_at: now,
-        })
-        .select('*')
-        .single();
+    const { data: inserted, error } = await supabase
+      .from('teacher_applications')
+      .insert({
+        id,
+        user_id: application.userId || null,
+        first_name: application.firstName,
+        last_name: application.lastName,
+        email: application.email,
+        phone: application.phone,
+        location: application.location,
+        instruments: application.instruments,
+        experience: application.experience,
+        education: application.education,
+        certifications: application.certifications,
+        teaching_experience: application.teachingExperience,
+        timezone: application.timezone,
+        available_hours: application.availableHours,
+        preferred_age_groups: application.preferredAgeGroups,
+        bio: application.bio,
+        teaching_philosophy: application.teachingPhilosophy,
+        sample_video_url: application.sampleVideoUrl,
+        references_info: application.references,
+        status: application.status,
+        created_at: now,
+        updated_at: now,
+      })
+      .select('*')
+      .single();
 
-      if (!error && inserted) {
-        application.id = inserted.id;
-      }
-    } catch (e) {
-      console.warn('Supabase insert into teacher_applications failed, stored in memory:', e);
-    }
+    if (error) throw new Error(`Failed to save application: ${error.message}`);
+    return toTeacherApplication(inserted);
   }
 
   mockTeacherApplications.set(application.id, application);
-  if (application.email) {
-    mockTeacherApplications.set(application.email.toLowerCase(), application);
-  }
   return application;
 }
 
-export async function getTeacherApplications(): Promise<TeacherApplication[]> {
-  if (isSupabaseConfigured) {
-    try {
-      const { data, error } = await supabase
-        .from('teacher_applications')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (!error && data && data.length > 0) {
-        return data.map((d: any) => ({
-          id: d.id,
-          userId: d.user_id,
-          firstName: d.first_name,
-          lastName: d.last_name,
-          email: d.email,
-          phone: d.phone,
-          location: d.location,
-          instruments: d.instruments || [],
-          experience: d.experience,
-          education: d.education,
-          certifications: d.certifications,
-          teachingExperience: d.teaching_experience,
-          timezone: d.timezone,
-          availableHours: d.available_hours,
-          preferredAgeGroups: d.preferred_age_groups || [],
-          bio: d.bio,
-          teachingPhilosophy: d.teaching_philosophy,
-          sampleVideoUrl: d.sample_video_url,
-          references: d.references_info,
-          status: d.status,
-          createdAt: d.created_at,
-          updatedAt: d.updated_at,
-        }));
-      }
-    } catch (e) {
-      console.warn('Supabase getTeacherApplications failed, using memory fallback:', e);
-    }
+// Newest first, optionally only those where `column` matches
+async function findTeacherApplications(column?: 'id' | 'email' | 'user_id', value?: string): Promise<TeacherApplication[]> {
+  if (!isSupabaseConfigured) {
+    const field = column === 'user_id' ? 'userId' : column;
+    return Array.from(mockTeacherApplications.values())
+      .reverse()
+      .filter(application => !field || application[field] === value);
   }
-  // Return distinct by id
-  const uniqueApps = new Map<string, TeacherApplication>();
-  mockTeacherApplications.forEach(app => uniqueApps.set(app.id, app));
-  return Array.from(uniqueApps.values()).sort((a, b) => 
-    new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
+
+  let query = supabase.from('teacher_applications').select('*');
+  if (column) query = query.eq(column, value);
+  const { data, error } = await query.order('created_at', { ascending: false });
+
+  if (error) throw new Error(`Failed to read applications: ${error.message}`);
+  return (data ?? []).map(toTeacherApplication);
+}
+
+export async function getTeacherApplications(): Promise<TeacherApplication[]> {
+  return findTeacherApplications();
+}
+
+export async function getTeacherApplicationById(id: string): Promise<TeacherApplication | null> {
+  return (await findTeacherApplications('id', id))[0] ?? null;
 }
 
 export async function getTeacherApplicationByEmail(email: string): Promise<TeacherApplication | null> {
-  const normEmail = email.toLowerCase().trim();
-  if (isSupabaseConfigured) {
-    try {
-      const { data, error } = await supabase
-        .from('teacher_applications')
-        .select('*')
-        .eq('email', normEmail)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      if (!error && data) {
-        return {
-          id: data.id,
-          userId: data.user_id,
-          firstName: data.first_name,
-          lastName: data.last_name,
-          email: data.email,
-          phone: data.phone,
-          location: data.location,
-          instruments: data.instruments || [],
-          experience: data.experience,
-          education: data.education,
-          certifications: data.certifications,
-          teachingExperience: data.teaching_experience,
-          timezone: data.timezone,
-          availableHours: data.available_hours,
-          preferredAgeGroups: data.preferred_age_groups || [],
-          bio: data.bio,
-          teachingPhilosophy: data.teaching_philosophy,
-          sampleVideoUrl: data.sample_video_url,
-          references: data.references_info,
-          status: data.status,
-          createdAt: data.created_at,
-          updatedAt: data.updated_at,
-        };
-      }
-    } catch (e) {
-      console.warn('Supabase getTeacherApplicationByEmail failed:', e);
-    }
-  }
-
-  for (const app of mockTeacherApplications.values()) {
-    if (app.email.toLowerCase().trim() === normEmail) {
-      return app;
-    }
-  }
-  return null;
+  return (await findTeacherApplications('email', email.toLowerCase().trim()))[0] ?? null;
 }
 
 export async function getTeacherApplicationByUserId(userId: string): Promise<TeacherApplication | null> {
+  return (await findTeacherApplications('user_id', userId))[0] ?? null;
+}
+
+export async function updateTeacherApplicationStatus(id: string, status: TeacherApplication['status']): Promise<void> {
   if (isSupabaseConfigured) {
-    try {
-      const { data, error } = await supabase
-        .from('teacher_applications')
-        .select('*')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      if (!error && data) {
-        return {
-          id: data.id,
-          userId: data.user_id,
-          firstName: data.first_name,
-          lastName: data.last_name,
-          email: data.email,
-          phone: data.phone,
-          location: data.location,
-          instruments: data.instruments || [],
-          experience: data.experience,
-          education: data.education,
-          certifications: data.certifications,
-          teachingExperience: data.teaching_experience,
-          timezone: data.timezone,
-          availableHours: data.available_hours,
-          preferredAgeGroups: data.preferred_age_groups || [],
-          bio: data.bio,
-          teachingPhilosophy: data.teaching_philosophy,
-          sampleVideoUrl: data.sample_video_url,
-          references: data.references_info,
-          status: data.status,
-          createdAt: data.created_at,
-          updatedAt: data.updated_at,
-        };
-      }
-    } catch (e) {
-      console.warn('Supabase getTeacherApplicationByUserId failed:', e);
-    }
+    const { error } = await supabase.from('teacher_applications').update({ status }).eq('id', id);
+    if (error) throw new Error(`Failed to update application: ${error.message}`);
+    return;
   }
 
-  for (const app of mockTeacherApplications.values()) {
-    if (app.userId === userId) {
-      return app;
-    }
+  const application = mockTeacherApplications.get(id);
+  if (application) application.status = status;
+}
+
+export async function updateUserRole(userId: string, role: NonNullable<User['role']>): Promise<void> {
+  if (isSupabaseConfigured) {
+    const { error } = await supabase.from('users').update({ role }).eq('id', userId);
+    if (error) throw new Error(`Failed to update role: ${error.message}`);
   }
-  return null;
+
+  const mockUser = findMockUserById(userId);
+  if (mockUser) mockUser.role = role;
 }

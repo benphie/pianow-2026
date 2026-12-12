@@ -135,6 +135,13 @@ export interface TeacherApplication {
   updatedAt: string
 }
 
+// What applicants and admins see for each status
+export function applicationStatusLabel(status: TeacherApplication['status']) {
+  if (status === 'approved') return 'Approved'
+  if (status === 'rejected') return 'Not accepted'
+  return 'Under review'
+}
+
 export interface PracticeSessionRecord {
   id: string
   userId?: string

@@ -117,6 +117,54 @@ test('a new member starts with an empty cart and practice log, and the tracker s
   await expect(page.getByText('Log a practice session to see your week here.')).toHaveCount(0)
 })
 
+test('an admin can approve an application, and sees why one cannot be approved', async ({ page }) => {
+  // The test server has no admin, so its answers are stood in here; tests/api covers the real ones
+  const application = (id: string, firstName: string, extra = {}) => ({
+    id, firstName, lastName: 'Obi', email: `${firstName.toLowerCase()}@test.dev`, phone: '+234 800 000 0000',
+    location: 'Lagos', instruments: ['Piano'], experience: '', bio: 'Gospel pianist.', status: 'pending',
+    createdAt: '2026-01-05T00:00:00Z', updatedAt: '2026-01-05T00:00:00Z', ...extra,
+  })
+  const admin = { id: 'admin-1', name: 'Admin', email: 'admin@test.dev', role: 'admin' }
+  await page.addInitScript(user => {
+    localStorage.setItem('pianow_user', JSON.stringify(user))
+    localStorage.setItem('pianow_token', 'stand-in')
+  }, admin)
+  await page.route('**/api/auth/me', route => route.fulfill({ json: { user: admin } }))
+  await page.route('**/api/teachers/apply', route =>
+    route.fulfill({ json: { applications: [
+      application('app-ada', 'Ada', { sampleVideoUrl: 'javascript:alert(1)' }),
+      application('app-ben', 'Ben', { sampleVideoUrl: 'https://example.com/ben' }),
+    ] } })
+  )
+  await page.route('**/api/teachers/apply/app-ada', route => route.fulfill({ json: { application: {} } }))
+  await page.route('**/api/teachers/apply/app-ben', route =>
+    route.fulfill({ status: 409, json: { error: 'There is no PIANOW account for ben@test.dev.' } })
+  )
+
+  await page.goto('/admin/applications')
+  await expect(page.getByRole('link', { name: 'https://example.com/ben' })).toBeVisible()
+  await expect(page.getByText('javascript:alert(1)')).toBeVisible()
+  await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0)
+
+  for (const name of ['Ada Obi', 'Ben Obi']) {
+    await page.getByRole('button', { name: `Approve ${name}` }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Approve' }).click()
+  }
+
+  await expect(page.getByText('Ada Obi, ada@test.dev')).toBeVisible()
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible()
+  await expect(page.getByText('There is no PIANOW account for ben@test.dev.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Approve Ben Obi' })).toBeVisible()
+})
+
+test('members cannot see teacher applications', async ({ page }) => {
+  await signUp(page, `not-admin-${Date.now()}@test.dev`, 'correct-horse-battery')
+
+  await page.goto('/admin/applications')
+
+  await expect(page.getByText('Only PIANOW admins can see this page.')).toBeVisible()
+})
+
 async function openProfileEditor(page: Page) {
   await page.goto('/account/profile')
   const edit = page.getByRole('button', { name: 'Edit Info' })

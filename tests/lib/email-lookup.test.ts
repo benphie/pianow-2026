@@ -38,6 +38,7 @@ vi.mock('@/lib/supabase', () => {
         matches = matches.slice(0, count)
         return query
       },
+      then: (resolve: (result: unknown) => void) => resolve({ data: matches, error: null }),
       maybeSingle: () =>
         Promise.resolve(
           matches.length > 1

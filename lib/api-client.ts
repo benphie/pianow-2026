@@ -1,6 +1,6 @@
 // API client helper for making authenticated requests
 
-import type { UserProfile, UserProfileUpdate } from './types'
+import type { TeacherApplication, UserProfile, UserProfileUpdate } from './types'
 
 function getApiBaseUrl(): string {
   // In the browser, always use relative '/api' so requests route directly to the Next.js API endpoints
@@ -214,6 +214,18 @@ export class ApiClient {
   // Teacher applications (the server only returns the signed-in user's own)
   async getMyTeacherApplication(email: string) {
     return this.request<{ application: any }>(`/teachers/apply?email=${encodeURIComponent(email)}`)
+  }
+
+  // Admins only
+  async getTeacherApplications() {
+    return this.request<{ applications: TeacherApplication[] }>('/teachers/apply')
+  }
+
+  async decideTeacherApplication(id: string, status: 'approved' | 'rejected') {
+    return this.request<{ application: TeacherApplication }>(`/teachers/apply/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    })
   }
 
   async submitTeacherApplication(application: Record<string, unknown>) {

@@ -13,6 +13,7 @@ import { ArrowLeft, Send, CheckCircle2, Clock, FileText, AlertCircle, RefreshCw 
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/lib/auth-context"
+import { applicationStatusLabel } from "@/lib/types"
 import { apiClient } from "@/lib/api-client"
 import { addNotification } from "@/lib/notifications"
 
@@ -294,17 +295,21 @@ export default function TeacherApplicationPage() {
                 <div className="flex items-center gap-2">
                   <Clock className="h-5 w-5 text-amber-600" />
                   <h3 className="font-semibold text-gray-900 dark:text-gray-100">
-                    Active Teacher Application Found
+                    Your teacher application
                   </h3>
                   <Badge className="bg-amber-100 text-amber-800 border-amber-300 font-medium">
-                    Status: {existingApplication.status === 'approved' ? 'Approved' : 'Under Review'}
+                    Status: {applicationStatusLabel(existingApplication.status)}
                   </Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">
                   You submitted an application for <strong>{existingApplication.firstName} {existingApplication.lastName}</strong> ({existingApplication.email}) teaching {Array.isArray(existingApplication.instruments) ? existingApplication.instruments.join(", ") : "Music"}.
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Your application is registered in the database. Submitting below will update your application record.
+                  {applicationStatusLabel(existingApplication.status) === "Under review"
+                    ? "The decision will be shown here. You can't send another application until then."
+                    : existingApplication.status === "approved"
+                      ? "You're a teacher on PIANOW, and your profile is on the Teachers page."
+                      : "You can send a new application below."}
                 </p>
               </div>
               <Button
