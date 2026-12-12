@@ -198,7 +198,7 @@ export default function BlogIndexPage() {
               href="/careers"
               className="text-xs font-semibold text-purple-700 dark:text-purple-300 hover:underline flex items-center gap-1"
             >
-              Looking for live gigs? Browse the Gigs Board <ArrowRight className="w-3 h-3" />
+              Working as a musician? Read the career guides <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 

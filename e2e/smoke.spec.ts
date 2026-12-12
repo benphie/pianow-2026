@@ -96,6 +96,21 @@ test('the live page does not list sessions that are not happening', async ({ pag
   await expect(page.getByRole('button', { name: 'Go Live' })).toHaveCount(0)
 })
 
+test('careers keeps its guides and checklist, but lists no jobs and asks for no details', async ({ page }) => {
+  await page.goto('/careers')
+  await expect(page.getByText(/Serena Grand|Grace Community|SoundWave|Skyline Indie|Starlight|Apex Entertainment/)).toHaveCount(0)
+  await expect(page.locator('main').getByRole('textbox')).toHaveCount(0)
+
+  await page.getByText('Building a Private Teaching Studio').click()
+  await expect(page.getByText('Step 1: Shift to Monthly Tuition')).toBeVisible()
+
+  const video = page.getByRole('checkbox', { name: '60-Second Audition Video' })
+  await waitForHydration(video)
+  await video.check()
+  await page.reload()
+  await expect(video).toBeChecked()
+})
+
 test('a new member starts with an empty cart and practice log, and the tracker shows only what they log', async ({ page }) => {
   await signUp(page, `blank-slate-${Date.now()}@test.dev`, 'correct-horse-battery')
   await page.goto('/cart')
