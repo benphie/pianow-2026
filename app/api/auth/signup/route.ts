@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getUserByEmail, createUser } from '@/lib/supabase-db'
 import { hashPassword, generateToken } from '@/lib/auth-utils'
 import { setSessionCookie } from '@/lib/session'
+import { passwordInput } from '@/lib/validation'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,6 +16,11 @@ export async function POST(request: NextRequest) {
         { error: 'Email, password, and name are required' },
         { status: 400 }
       )
+    }
+
+    const checkedPassword = passwordInput.safeParse(password)
+    if (!checkedPassword.success) {
+      return NextResponse.json({ error: checkedPassword.error.issues[0].message }, { status: 400 })
     }
 
     // Check if user already exists

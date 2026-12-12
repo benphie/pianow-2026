@@ -36,9 +36,14 @@ const textList = z.array(text(100)).max(20)
 export const MAX_CART_QUANTITY = 99
 
 // Passwords aren't trimmed: spaces are significant. bcrypt only reads the first 72 bytes.
+export const passwordInput = z
+  .string()
+  .min(8, 'Password must be at least 8 characters long')
+  .max(72, 'Password must be at most 72 characters long')
+
 export const changePasswordInput = z.object({
   currentPassword: z.string().min(1).max(200),
-  newPassword: z.string().min(8, 'New password must be at least 8 characters long').max(72),
+  newPassword: passwordInput,
 })
 
 export const googleSignInInput = z.object({ credential: z.string().min(1).max(8000) })
