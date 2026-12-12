@@ -14,7 +14,6 @@ const PROTECTED_PREFIXES = [
   '/account',
   '/checkout',
   '/lessons/tracker',
-  '/teachers/upload',
 ]
 
 export default function ConditionalLayout({ children }: ConditionalLayoutProps) {

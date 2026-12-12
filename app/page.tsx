@@ -1,6 +1,5 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import FeaturedTeachers from "@/components/featured-teachers"
 import FeaturedProducts from "@/components/featured-products"
 import NewReleases from "@/components/new-releases"
 import { TryTheKeys } from "@/components/home/try-the-keys"
@@ -16,9 +15,9 @@ const places = [
   },
   {
     title: "Teachers",
-    text: "Meet the teachers behind the lessons, or apply to teach on PIANOW.",
+    text: "Find a teacher as they join, or apply to teach on PIANOW yourself.",
     href: "/teachers",
-    linkText: "Meet the teachers",
+    linkText: "See teachers",
   },
   {
     title: "Live",
@@ -55,8 +54,7 @@ export default function HomePage() {
               Learn to play, one lesson at a time.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              Video lessons from your first notes to jazz improvisation and worship playing, with teachers for piano,
-              guitar and drums.
+              Video lessons from your first notes to jazz improvisation and worship playing.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
               <Button asChild size="lg" className="h-12 px-6 text-base">
@@ -116,8 +114,16 @@ export default function HomePage() {
       </section>
 
       <section className="container mx-auto px-4 py-16 lg:py-24">
-        <SectionHeading title="Teachers" href="/teachers" linkText="All teachers" />
-        <FeaturedTeachers />
+        <div className="max-w-2xl">
+          <h2 className="text-3xl font-semibold sm:text-4xl">Teach on PIANOW</h2>
+          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+            We&apos;re looking for our first teachers. If you teach an instrument, tell us about yourself and what you
+            teach.
+          </p>
+          <Link href="/teachers/apply" className={`mt-6 inline-block ${textLink}`}>
+            Apply to teach
+          </Link>
+        </div>
       </section>
 
       <section className="bg-muted py-16 lg:py-24">
