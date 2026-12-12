@@ -7,8 +7,6 @@ export interface User {
   password?: string // Hashed password - should not be sent to client
   avatar?: string
   phone?: string
-  kingschatHandle?: string
-  provider?: 'google' | 'kingschat' | 'email'
   role?: 'user' | 'teacher' | 'admin'
   createdAt: string
   updatedAt: string

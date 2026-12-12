@@ -19,6 +19,7 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_ANON_KEY: '',
       SUPABASE_SERVICE_ROLE_KEY: '',
       NEXT_PUBLIC_API_URL: '',
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: 'test-client-id.apps.googleusercontent.com',
     },
   },
 })

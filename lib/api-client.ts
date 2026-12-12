@@ -106,24 +106,13 @@ export class ApiClient {
     return data
   }
 
-  async socialLogin(params: {
-    provider: 'google' | 'kingschat'
-    email?: string
-    phone?: string
-    name?: string
-    avatar?: string
-    password?: string
-    kingschatHandle?: string
-    mode?: 'login' | 'signup'
-  }) {
-    const data = await this.request<{ user: any; token: string; isNew?: boolean }>('/auth/social', {
+  async googleLogin(credential: string) {
+    const data = await this.request<{ user: any; token: string; linked: boolean }>('/auth/google', {
       method: 'POST',
-      body: JSON.stringify(params),
+      body: JSON.stringify({ credential }),
     })
-    if (typeof window !== 'undefined' && data.token) {
-      localStorage.setItem('pianow_token', data.token)
-      localStorage.setItem('pianow_user', JSON.stringify(data.user))
-    }
+    localStorage.setItem('pianow_token', data.token)
+    localStorage.setItem('pianow_user', JSON.stringify(data.user))
     return data
   }
 

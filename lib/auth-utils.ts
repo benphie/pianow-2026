@@ -19,6 +19,7 @@ function getJwtSecret(): string {
 export interface JWTPayload {
   userId: string
   email: string
+  iat?: number // When the token was made, in seconds
 }
 
 // Hash password

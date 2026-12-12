@@ -2,7 +2,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getTokenFromRequest, verifyToken } from './auth-utils'
-import { getTeachers, getUserById } from './supabase-db'
+import { getSignedInUser, getTeachers } from './supabase-db'
 import { User } from './types'
 
 export type Role = NonNullable<User['role']>
@@ -19,7 +19,7 @@ export async function getOptionalUser(request: NextRequest): Promise<User | null
   const payload = verifyToken(token)
   if (!payload) return null
 
-  return getUserById(payload.userId)
+  return getSignedInUser(payload.userId, payload.iat)
 }
 
 // Requires a signed-in user, optionally with one of the given roles.

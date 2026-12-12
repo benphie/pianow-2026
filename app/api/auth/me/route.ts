@@ -1,39 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getUserById } from '@/lib/supabase-db'
-import { getTokenFromRequest, verifyToken } from '@/lib/auth-utils'
+import { requireUser } from '@/lib/api-auth'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
   try {
-    const token = getTokenFromRequest(request.headers)
+    const auth = await requireUser(request)
+    if (auth.response) return auth.response
 
-    if (!token) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
-    }
-
-    const payload = verifyToken(token)
-    if (!payload) {
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      )
-    }
-
-    // Get user from Supabase
-    const user = await getUserById(payload.userId)
-
-    if (!user) {
-      return NextResponse.json(
-        { error: 'User not found' },
-        { status: 404 }
-      )
-    }
-
-    return NextResponse.json({ user })
+    return NextResponse.json({ user: auth.user })
   } catch (error) {
     console.error('Get user error:', error)
     return NextResponse.json(

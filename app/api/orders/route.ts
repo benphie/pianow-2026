@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCart, updateCart, getOrders, createOrder } from '@/lib/supabase-db'
-import { getTokenFromRequest, verifyToken } from '@/lib/auth-utils'
+import { requireUser } from '@/lib/api-auth'
 import { getProductById } from '@/lib/supabase-db'
 import { orderInput, parseBody } from '@/lib/validation'
 
@@ -8,24 +8,11 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
   try {
-    const token = getTokenFromRequest(request.headers)
+    const auth = await requireUser(request)
+    if (auth.response) return auth.response
+    const userId = auth.user.id
 
-    if (!token) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
-    }
-
-    const payload = verifyToken(token)
-    if (!payload) {
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      )
-    }
-
-    const orders = await getOrders(payload.userId)
+    const orders = await getOrders(userId)
 
     return NextResponse.json({ orders })
   } catch (error) {
@@ -39,29 +26,16 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const token = getTokenFromRequest(request.headers)
-
-    if (!token) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
-    }
-
-    const payload = verifyToken(token)
-    if (!payload) {
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      )
-    }
+    const auth = await requireUser(request)
+    if (auth.response) return auth.response
+    const userId = auth.user.id
 
     const parsed = await parseBody(request, orderInput)
     if (parsed.response) return parsed.response
     const { shippingAddress } = parsed.data
 
     // Get user's cart
-    const cart = await getCart(payload.userId)
+    const cart = await getCart(userId)
 
     if (!cart || cart.items.length === 0) {
       return NextResponse.json(
@@ -98,14 +72,14 @@ export async function POST(request: NextRequest) {
 
     // Create order
     const newOrder = await createOrder({
-      userId: payload.userId,
+      userId,
       items: orderItems,
       total,
       shippingAddress,
     })
 
     // Clear cart
-    await updateCart(payload.userId, [])
+    await updateCart(userId, [])
 
     return NextResponse.json({ order: newOrder }, { status: 201 })
   } catch (error) {
