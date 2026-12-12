@@ -1,28 +1,9 @@
 import Link from "next/link"
+import { catalog } from "@/lib/product-catalog"
 
-const products = [
-  {
-    id: 1,
-    name: "Yamaha CP88 Stage Piano",
-    price: 2499,
-    originalPrice: 2799,
-    image: "/PHOTOS FOR THE APP/YAMAHA CP88/Yamaha CP88.avif",
-  },
-  {
-    id: 2,
-    name: "Casio Privia PX-870 Digital Piano",
-    price: 899,
-    originalPrice: 1099,
-    image: "/PHOTOS FOR THE APP/CASIO PRIVIA PX 870/Casio Privia PX-870.avif",
-  },
-  {
-    id: 3,
-    name: "Kawai ES920 Digital Piano",
-    price: 1899,
-    originalPrice: 2199,
-    image: "/PHOTOS FOR THE APP/KAWAI ES920/Kawai ES920a.jpg",
-  },
-]
+const products = ["Yamaha CP88 Stage Piano", "Casio Privia PX-870 Digital Piano", "Kawai ES920 Digital Piano"].map(
+  name => catalog.find(product => product.name === name)!
+)
 
 const dollars = (amount: number) => `$${amount.toLocaleString("en-US")}`
 
