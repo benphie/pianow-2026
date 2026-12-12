@@ -21,7 +21,7 @@ const places = [
   },
   {
     title: "Live",
-    text: "Join live lessons and workshops, and see what's coming up.",
+    text: "Live lessons and workshops, listed here once they're scheduled.",
     href: "/live",
     linkText: "See live sessions",
   },

@@ -2,13 +2,13 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Search, Play, Clock, Star, Users } from "lucide-react"
+import { Search, Clock } from "lucide-react"
 import VideoThumbnail from "@/components/video-thumbnail"
+import { lessons } from "@/lib/lesson-catalog"
 
 export default function LessonsPage() {
   const [searchQuery, setSearchQuery] = useState("")
@@ -164,8 +164,7 @@ export default function LessonsPage() {
   const filteredLessons = lessons.filter((lesson) => {
     const matchesSearch =
       lesson.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lesson.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lesson.instructor.toLowerCase().includes(searchQuery.toLowerCase())
+      lesson.description.toLowerCase().includes(searchQuery.toLowerCase())
     const matchesLevel = selectedLevel === "all" || lesson.level.toLowerCase() === selectedLevel.toLowerCase()
     const matchesInstrument =
       selectedInstrument === "all" || lesson.instrument.toLowerCase() === selectedInstrument.toLowerCase()
@@ -178,7 +177,7 @@ export default function LessonsPage() {
       <div className="mb-8">
         <h1 className="text-4xl font-bold mb-4">Music Lessons</h1>
         <p className="text-xl text-muted-foreground mb-6">
-          Learn from expert instructors with our comprehensive video lessons
+          Video lessons to learn from at your own pace
         </p>
 
         {/* Search and Filters */}
@@ -186,7 +185,7 @@ export default function LessonsPage() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
             <Input
-              placeholder="Search lessons, instructors, or topics..."
+              placeholder="Search lessons or topics..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
@@ -221,7 +220,7 @@ export default function LessonsPage() {
       {/* Lessons Grid */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {filteredLessons.map((lesson) => (
-          <Card key={lesson.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+          <Card key={lesson.id} className="relative overflow-hidden hover:shadow-lg transition-shadow">
             <div className="relative">
               <VideoThumbnail
                 videoUrl={lesson.videoUrl}
@@ -229,14 +228,6 @@ export default function LessonsPage() {
                 className="w-full h-48 object-cover"
                 timeOffset={10}
               />
-              <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                <Link href={`/lessons/${lesson.id}`}>
-                  <Button size="lg" className="bg-white/90 text-black hover:bg-white">
-                    <Play className="h-5 w-5 mr-2" />
-                    Watch Lesson
-                  </Button>
-                </Link>
-              </div>
               <div className="absolute top-2 left-2">
                 <Badge variant="secondary">{lesson.level}</Badge>
               </div>
@@ -246,21 +237,14 @@ export default function LessonsPage() {
               </div>
             </div>
             <CardHeader>
-              <CardTitle className="line-clamp-2">{lesson.title}</CardTitle>
-              <CardDescription>with {lesson.instructor}</CardDescription>
+              <CardTitle className="line-clamp-2">
+                <Link href={`/lessons/${lesson.id}`} className="hover:underline after:absolute after:inset-0">
+                  {lesson.title}
+                </Link>
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{lesson.description}</p>
-              <div className="flex items-center justify-between text-sm">
-                <div className="flex items-center">
-                  <Star className="h-4 w-4 text-yellow-400 mr-1" />
-                  <span>{lesson.rating}</span>
-                </div>
-                <div className="flex items-center text-muted-foreground">
-                  <Users className="h-4 w-4 mr-1" />
-                  <span>{lesson.students.toLocaleString()} students</span>
-                </div>
-              </div>
+              <p className="text-sm text-muted-foreground line-clamp-2">{lesson.description}</p>
             </CardContent>
           </Card>
         ))}
@@ -272,17 +256,6 @@ export default function LessonsPage() {
           <p className="text-muted-foreground">Try adjusting your search criteria or filters</p>
         </div>
       )}
-
-      {/* Call to Action */}
-      <div className="mt-12 text-center">
-        <h2 className="text-2xl font-bold mb-4">Want personalized lessons?</h2>
-        <p className="text-muted-foreground mb-6">
-          Book a one-on-one session with our expert instructors for personalized guidance
-        </p>
-        <Link href="/lessons/book">
-          <Button size="lg">Book Private Lesson</Button>
-        </Link>
-      </div>
     </div>
   )
 }

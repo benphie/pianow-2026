@@ -11,38 +11,15 @@ export interface CartProduct {
 
 const CART_STORAGE_KEY = "pianow_cart"
 
-export const INITIAL_DEFAULT_CART: CartProduct[] = [
-  {
-    id: "yamaha-p125",
-    name: "Yamaha P-125 Digital Piano",
-    price: 899,
-    quantity: 1,
-    image: "/yamaha-piano.png",
-    category: "piano"
-  },
-  {
-    id: "ath-m50x",
-    name: "Audio-Technica ATH-M50x Headphones",
-    price: 169,
-    quantity: 1,
-    image: "/placeholder.svg",
-    category: "audio"
-  }
-]
+// Earlier versions put these two products in every new visitor's cart
+const OLD_SAMPLE_IDS = ["yamaha-p125", "ath-m50x"]
 
 export function getStoredCart(): CartProduct[] {
   if (typeof window === "undefined") return []
   try {
     const raw = localStorage.getItem(CART_STORAGE_KEY)
-    if (!raw) {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(INITIAL_DEFAULT_CART))
-      return INITIAL_DEFAULT_CART
-    }
-    const parsed = JSON.parse(raw)
-    if (Array.isArray(parsed)) {
-      return parsed
-    }
-    return []
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed.filter(item => !OLD_SAMPLE_IDS.includes(String(item.id))) : []
   } catch (e) {
     return []
   }
