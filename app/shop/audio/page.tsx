@@ -12,90 +12,9 @@ import { ShoppingCart, SlidersHorizontal } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { useToast } from "@/hooks/use-toast" // Import useToast
-
-const audioEquipment = [
-  {
-    id: 1,
-    name: "Shure SM58 Microphone",
-    price: 99.99,
-    image: "/placeholder.svg?height=300&width=300",
-    brand: "Shure",
-    type: "Microphone",
-    category: "Dynamic",
-    wireless: false,
-  },
-  {
-    id: 2,
-    name: "Audio-Technica ATH-M50x Headphones",
-    price: 149.99,
-    image: "/placeholder.svg?height=300&width=300",
-    brand: "Audio-Technica",
-    type: "Headphones",
-    category: "Studio",
-    wireless: false,
-  },
-  {
-    id: 3,
-    name: "Focusrite Scarlett 2i2 Audio Interface",
-    price: 169.99,
-    image: "/placeholder.svg?height=300&width=300",
-    brand: "Focusrite",
-    type: "Audio Interface",
-    category: "USB",
-    wireless: false,
-  },
-  {
-    id: 4,
-    name: "Rode NT1-A Condenser Microphone",
-    price: 229.99,
-    image: "/placeholder.svg?height=300&width=300",
-    brand: "Rode",
-    type: "Microphone",
-    category: "Condenser",
-    wireless: false,
-  },
-  {
-    id: 5,
-    name: "JBL EON615 Powered Speaker",
-    price: 399.99,
-    image: "/placeholder.svg?height=300&width=300",
-    brand: "JBL",
-    type: "Speaker",
-    category: "Powered",
-    wireless: true,
-  },
-  {
-    id: 6,
-    name: "Yamaha MG10XU Mixing Console",
-    price: 199.99,
-    image: "/placeholder.svg?height=300&width=300",
-    brand: "Yamaha",
-    type: "Mixer",
-    category: "Analog",
-    wireless: false,
-  },
-  {
-    id: 7,
-    name: "Sony WH-1000XM4 Wireless Headphones",
-    price: 349.99,
-    image: "/placeholder.svg?height=300&width=300",
-    brand: "Sony",
-    type: "Headphones",
-    category: "Wireless",
-    wireless: true,
-  },
-  {
-    id: 8,
-    name: "PreSonus AudioBox USB 96",
-    price: 99.99,
-    image: "/placeholder.svg?height=300&width=300",
-    brand: "PreSonus",
-    type: "Audio Interface",
-    category: "USB",
-    wireless: false,
-  },
-]
+import { useToast } from "@/hooks/use-toast"
+import { addToCart as addProductToCart, CartInput } from "@/lib/cart"
+import { audioEquipment } from "@/lib/products/audio"
 
 const brands = ["Shure", "Audio-Technica", "Focusrite", "Rode", "JBL", "Yamaha", "Sony", "PreSonus"]
 const types = ["Microphone", "Headphones", "Audio Interface", "Speaker", "Mixer"]
@@ -134,24 +53,8 @@ export default function AudioPage() {
     }
   }
 
-  const addToCart = (product: { id: number; name: string; price: number; image: string }) => {
-    const existingCart = JSON.parse(localStorage.getItem("pianow_cart") || "[]")
-    let updatedCart
-
-    const existingItemIndex = existingCart.findIndex((item: any) => item.id === product.id)
-
-    if (existingItemIndex > -1) {
-      updatedCart = existingCart.map((item: any, index: number) =>
-        index === existingItemIndex ? { ...item, quantity: item.quantity + 1 } : item,
-      )
-    } else {
-      updatedCart = [...existingCart, { ...product, quantity: 1 }]
-    }
-
-    localStorage.setItem("pianow_cart", JSON.stringify(updatedCart))
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("pianow_cart_updated", { detail: updatedCart }))
-    }
+  const addToCart = (product: CartInput) => {
+    addProductToCart(product)
     toast({
       title: "Item added to cart!",
       description: `${product.name} has been added to your cart.`,

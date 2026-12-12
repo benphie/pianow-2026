@@ -35,7 +35,7 @@ export function saveCart(items: CartProduct[]) {
   }
 }
 
-export function addToCart(product: {
+export interface CartInput {
   id: string | number
   name: string
   price: number
@@ -43,7 +43,9 @@ export function addToCart(product: {
   image?: string
   brand?: string
   category?: string
-}): CartProduct[] {
+}
+
+export function addToCart(product: CartInput): CartProduct[] {
   const current = getStoredCart()
   const qtyToAdd = product.quantity && product.quantity > 0 ? product.quantity : 1
   const existingIndex = current.findIndex(item => String(item.id) === String(product.id))

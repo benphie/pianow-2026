@@ -351,18 +351,18 @@ test('a new visitor can sign up, add a product and reach checkout', async ({ pag
 
   await signUp(page, `smoke-${Date.now()}@test.dev`, 'correct-horse-battery')
 
-  await page.goto('/shop/product/2')
+  await page.goto('/shop/product/yamaha-p-125-digital-piano')
   const addToCart = page.getByRole('button', { name: 'Add to Cart' })
   await waitForHydration(addToCart)
   await addToCart.click()
 
   await page.goto('/cart')
-  await expect(page.getByRole('heading', { name: 'Yamaha P-45 Digital Piano' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Yamaha P-125 Digital Piano' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Proceed to Checkout' }).click()
   await expect(page).toHaveURL('/checkout')
   await expect(page.getByRole('heading', { name: 'Checkout', exact: true })).toBeVisible()
-  await expect(page.getByText('Yamaha P-45 Digital Piano')).toBeVisible()
+  await expect(page.getByText('Yamaha P-125 Digital Piano')).toBeVisible()
   await expect(page.getByText('Online payments are coming soon')).toBeVisible()
   await expect(page.locator('main input')).toHaveCount(0)
 
@@ -395,10 +395,42 @@ test('checkout sends signed-out visitors to the login page', async ({ page }) =>
 })
 
 test('the shop shows no ratings or reviews, because nobody can leave one', async ({ page }) => {
-  for (const path of ['/shop', '/shop/pianos', '/shop/deals', '/shop/product/1']) {
+  for (const path of ['/shop', '/shop/pianos', '/shop/product/yamaha-cp88-stage-piano']) {
     await page.goto(path)
     await expect(page.locator('h1').first()).toBeVisible()
     await expect(page.locator('main .lucide-star')).toHaveCount(0)
     await expect(page.locator('main').getByText(/⭐|reviews/i)).toHaveCount(0)
   }
+})
+
+const shopSections = ['/shop', '/shop/pianos', '/shop/guitars', '/shop/drums', '/shop/audio', '/shop/accessories', '/shop/instruments']
+
+test('products open their own page from every part of the shop and the home page', async ({ page }) => {
+  for (const path of ['/', ...shopSections]) {
+    await page.goto(path)
+    const titles = page.locator('main a[href^="/shop/product/"]').filter({ has: page.locator('h3') })
+    await expect(titles.first()).toBeVisible()
+    const products = await titles.evaluateAll(links =>
+      links.map(link => ({ href: link.getAttribute('href')!, name: link.querySelector('h3')!.textContent!.trim() }))
+    )
+
+    for (const { href, name } of [products[0], products[products.length - 1]]) {
+      await page.goto(href)
+      await expect(page.locator('h1')).toHaveText(name)
+    }
+  }
+})
+
+test('products from different shop sections stay separate in the cart', async ({ page }) => {
+  const names: string[] = []
+  for (const path of ['/shop/drums', '/shop/guitars']) {
+    await page.goto(path)
+    const add = page.getByRole('button', { name: 'Add to Cart' }).first()
+    await waitForHydration(add)
+    names.push((await page.locator('main a[href^="/shop/product/"] h3').first().textContent())!.trim())
+    await add.click()
+  }
+
+  await page.goto('/cart')
+  for (const name of names) await expect(page.getByRole('heading', { name })).toBeVisible()
 })
