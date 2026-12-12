@@ -70,6 +70,53 @@ test('no invented teachers are shown before anyone has joined', async ({ page })
   expect((await page.goto('/teachers/1'))?.status()).toBe(404)
 })
 
+test('every lesson opens the lesson it names, without invented teachers or students', async ({ page }) => {
+  await page.goto('/lessons')
+  await expect(page.getByText(/students|with Jazz Master/)).toHaveCount(0)
+  const links = await page
+    .locator('main a[href^="/lessons/"]')
+    .evaluateAll(all => all.map(link => ({ href: link.getAttribute('href')!, title: link.textContent!.trim() })))
+  expect(links).toHaveLength(11)
+
+  for (const { href, title } of links) {
+    await page.goto(href)
+    await expect(page.locator('h1')).toHaveText(title)
+  }
+
+  await expect(page.getByText(/Sarah Johnson|students/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Download' })).toHaveCount(0)
+  expect((await page.goto('/lessons/999'))?.status()).toBe(404)
+})
+
+test('the live page does not list sessions that are not happening', async ({ page }) => {
+  await page.goto('/live')
+
+  await expect(page.getByText('Nothing is scheduled yet')).toBeVisible()
+  await expect(page.getByText(/watching/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Go Live' })).toHaveCount(0)
+})
+
+test('a new member starts with an empty cart and practice log, and the tracker shows only what they log', async ({ page }) => {
+  await signUp(page, `blank-slate-${Date.now()}@test.dev`, 'correct-horse-battery')
+  await page.goto('/cart')
+  await expect(page.getByText('Your cart is empty')).toBeVisible()
+
+  await page.goto('/lessons/tracker')
+  const analytics = page.getByRole('tab', { name: 'Analytics' })
+  await waitForHydration(analytics)
+  await expect(page.getByText('0 days')).toBeVisible()
+  await expect(page.getByText(/Chopin|Sarah Johnson/)).toHaveCount(0)
+  await analytics.click()
+  await expect(page.getByText('Log a practice session to see your week here.')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Log Practice', exact: true }).click()
+  await page.fill('#practice-piece', 'C major scale')
+  await page.getByRole('button', { name: 'Save Session' }).click()
+  await expect(page.getByText('Practice Logged Successfully!').first()).toBeVisible()
+  await expect(page.getByText('1 day', { exact: true })).toBeVisible()
+  await expect(page.getByText('Log a practice session to see your week here.')).toHaveCount(0)
+})
+
 async function openProfileEditor(page: Page) {
   await page.goto('/account/profile')
   const edit = page.getByRole('button', { name: 'Edit Info' })

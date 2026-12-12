@@ -22,11 +22,8 @@ import {
 } from "@/components/ui/dialog"
 import {
   Clock,
-  Trophy,
   Target,
   Play,
-  CheckCircle,
-  BookOpen,
   TrendingUp,
   Plus,
   Trash2,
@@ -37,12 +34,10 @@ import {
   RotateCcw,
   Sparkles,
   Music,
-  Sliders,
   Check,
   Flame
 } from "lucide-react"
-import FigmaChart from "@/components/figma-chart"
-import Link from "next/link"
+import PracticeChart from "@/components/practice-chart"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/lib/auth-context"
 import { apiClient } from "@/lib/api-client"
@@ -55,18 +50,6 @@ import {
   savePracticeSessions
 } from "@/lib/practice"
 import { addNotification } from "@/lib/notifications"
-
-interface Lesson {
-  id: number
-  title: string
-  instructor: string
-  duration: string
-  progress: number
-  completed: boolean
-  instrument: string
-  difficulty: string
-  thumbnail: string
-}
 
 export default function LessonTracker() {
   const { toast } = useToast()
@@ -98,54 +81,6 @@ export default function LessonTracker() {
   const [timerInstrument, setTimerInstrument] = useState("Piano")
   const [timerPiece, setTimerPiece] = useState("")
   const timerRef = useRef<NodeJS.Timeout | null>(null)
-
-  // Lesson catalog state
-  const [lessons] = useState<Lesson[]>([
-    {
-      id: 1,
-      title: "Piano Fundamentals",
-      instructor: "Sarah Johnson",
-      duration: "45 min",
-      progress: 100,
-      completed: true,
-      instrument: "Piano",
-      difficulty: "Beginner",
-      thumbnail: "/piano-lesson.png",
-    },
-    {
-      id: 2,
-      title: "Guitar Chord Mastery",
-      instructor: "Mike Rodriguez",
-      duration: "35 min",
-      progress: 75,
-      completed: false,
-      instrument: "Guitar",
-      difficulty: "Intermediate",
-      thumbnail: "/guitar-lesson.png",
-    },
-    {
-      id: 3,
-      title: "Jazz Piano Improvisation",
-      instructor: "Emma Davis",
-      duration: "55 min",
-      progress: 25,
-      completed: false,
-      instrument: "Piano",
-      difficulty: "Advanced",
-      thumbnail: "/jazz-piano.png",
-    },
-    {
-      id: 4,
-      title: "Drum Basics & Groove",
-      instructor: "Alex Thompson",
-      duration: "40 min",
-      progress: 100,
-      completed: true,
-      instrument: "Drums",
-      difficulty: "Beginner",
-      thumbnail: "/drum-lesson.png",
-    },
-  ])
 
   // Load sessions from local storage and backend API
   useEffect(() => {
@@ -375,10 +310,6 @@ export default function LessonTracker() {
     }
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`
   }
-
-  const completedLessons = lessons.filter((lesson) => lesson.completed)
-  const inProgressLessons = lessons.filter((lesson) => !lesson.completed && lesson.progress > 0)
-  const notStartedLessons = lessons.filter((lesson) => lesson.progress === 0)
 
   // Weekly progress calculation
   const weeklyTargetMinutes = weeklyTargetHours * 60
@@ -671,7 +602,7 @@ export default function LessonTracker() {
       </Card>
 
       {/* Stats Overview */}
-      <div className="grid gap-4 sm:gap-6 grid-cols-2 lg:grid-cols-4 mb-8">
+      <div className="grid gap-4 sm:gap-6 grid-cols-2 lg:grid-cols-3 mb-8">
         <Card className="hover:shadow-sm transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
@@ -718,24 +649,7 @@ export default function LessonTracker() {
               {stats.streak} {stats.streak === 1 ? "day" : "days"}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              Daily habit active!
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-sm transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
-              Course Progress
-            </CardTitle>
-            <CheckCircle className="h-4 w-4 text-blue-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl sm:text-3xl font-bold">
-              {completedLessons.length} / {lessons.length}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {inProgressLessons.length} courses in progress
+              {stats.streak > 0 ? "Days in a row with practice" : "Log a session to start one"}
             </p>
           </CardContent>
         </Card>
@@ -743,7 +657,7 @@ export default function LessonTracker() {
 
       {/* Tabs */}
       <Tabs defaultValue="practice" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 max-w-2xl">
+        <TabsList className="grid w-full grid-cols-3 max-w-2xl">
           <TabsTrigger value="practice" className="flex items-center gap-1.5 text-xs sm:text-sm">
             <Music className="h-3.5 w-3.5" />
             <span>Practice Log</span>
@@ -751,10 +665,6 @@ export default function LessonTracker() {
           <TabsTrigger value="calendar" className="flex items-center gap-1.5 text-xs sm:text-sm">
             <CalendarIcon className="h-3.5 w-3.5" />
             <span>Calendar</span>
-          </TabsTrigger>
-          <TabsTrigger value="lessons" className="flex items-center gap-1.5 text-xs sm:text-sm">
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>Lessons</span>
           </TabsTrigger>
           <TabsTrigger value="analytics" className="flex items-center gap-1.5 text-xs sm:text-sm">
             <TrendingUp className="h-3.5 w-3.5" />
@@ -1147,126 +1057,9 @@ export default function LessonTracker() {
           </div>
         </TabsContent>
 
-        {/* TAB 3: LESSONS */}
-        <TabsContent value="lessons" className="space-y-8">
-          {/* In Progress */}
-          {inProgressLessons.length > 0 && (
-            <div>
-              <h2 className="text-2xl font-bold mb-4">In Progress ({inProgressLessons.length})</h2>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {inProgressLessons.map((lesson) => (
-                  <Card key={lesson.id} className="hover:shadow-md transition-shadow">
-                    <CardContent className="p-4">
-                      <div className="flex items-start space-x-3">
-                        <img
-                          src={lesson.thumbnail || "/placeholder.svg"}
-                          alt={lesson.title}
-                          className="w-16 h-12 object-cover rounded"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-semibold truncate">{lesson.title}</h3>
-                          <p className="text-sm text-muted-foreground">{lesson.instructor}</p>
-                          <div className="flex items-center justify-between mt-2">
-                            <Badge variant="secondary">{lesson.difficulty}</Badge>
-                            <span className="text-xs text-muted-foreground">{lesson.duration}</span>
-                          </div>
-                          <div className="mt-3">
-                            <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                              <span>Progress</span>
-                              <span>{lesson.progress}%</span>
-                            </div>
-                            <Progress value={lesson.progress} className="h-2" />
-                          </div>
-                          <Link href={`/lessons/${lesson.id}`}>
-                            <Button size="sm" className="w-full mt-3">
-                              <Play className="h-3 w-3 mr-1" />
-                              Continue
-                            </Button>
-                          </Link>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Completed */}
-          <div>
-            <h2 className="text-2xl font-bold mb-4">Completed ({completedLessons.length})</h2>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {completedLessons.map((lesson) => (
-                <Card key={lesson.id} className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-4">
-                    <div className="flex items-start space-x-3">
-                      <div className="relative">
-                        <img
-                          src={lesson.thumbnail || "/placeholder.svg"}
-                          alt={lesson.title}
-                          className="w-16 h-12 object-cover rounded"
-                        />
-                        <CheckCircle className="absolute -top-1 -right-1 h-5 w-5 text-green-600 bg-white rounded-full" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold truncate">{lesson.title}</h3>
-                        <p className="text-sm text-muted-foreground">{lesson.instructor}</p>
-                        <div className="flex items-center justify-between mt-2">
-                          <Badge variant="secondary">{lesson.difficulty}</Badge>
-                          <span className="text-xs text-muted-foreground">{lesson.duration}</span>
-                        </div>
-                        <Badge className="mt-3 bg-green-100 text-green-800">
-                          <CheckCircle className="h-3 w-3 mr-1" />
-                          Completed
-                        </Badge>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-
-          {/* Available */}
-          {notStartedLessons.length > 0 && (
-            <div>
-              <h2 className="text-2xl font-bold mb-4">Available Lessons ({notStartedLessons.length})</h2>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {notStartedLessons.map((lesson) => (
-                  <Card key={lesson.id} className="hover:shadow-md transition-shadow">
-                    <CardContent className="p-4">
-                      <div className="flex items-start space-x-3">
-                        <img
-                          src={lesson.thumbnail || "/placeholder.svg"}
-                          alt={lesson.title}
-                          className="w-16 h-12 object-cover rounded"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-semibold truncate">{lesson.title}</h3>
-                          <p className="text-sm text-muted-foreground">{lesson.instructor}</p>
-                          <div className="flex items-center justify-between mt-2">
-                            <Badge variant="secondary">{lesson.difficulty}</Badge>
-                            <span className="text-xs text-muted-foreground">{lesson.duration}</span>
-                          </div>
-                          <Link href={`/lessons/${lesson.id}`}>
-                            <Button size="sm" className="w-full mt-3">
-                              <Play className="h-3 w-3 mr-1" />
-                              Start Lesson
-                            </Button>
-                          </Link>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          )}
-        </TabsContent>
-
-        {/* TAB 4: ANALYTICS */}
+        {/* TAB 3: ANALYTICS */}
         <TabsContent value="analytics">
-          <FigmaChart />
+          <PracticeChart sessions={practiceSessions} />
         </TabsContent>
       </Tabs>
     </div>

@@ -10,66 +10,19 @@ export interface NotificationItem {
   createdAt?: string
 }
 
-export const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: "notif-1",
-    type: "lesson",
-    title: "New lesson available",
-    message: "Introduction to Jazz Piano has been added to your courses. Start learning now!",
-    time: "2 hours ago",
-    read: false,
-    href: "/lessons",
-    createdAt: new Date(Date.now() - 2 * 3600000).toISOString()
-  },
-  {
-    id: "notif-3",
-    type: "promotion",
-    title: "Special offer",
-    message: "Get 20% off on all digital pianos this week! Limited time offer.",
-    time: "1 day ago",
-    read: true,
-    href: "/shop",
-    createdAt: new Date(Date.now() - 24 * 3600000).toISOString()
-  },
-  {
-    id: "notif-4",
-    type: "message",
-    title: "New message from instructor",
-    message: "Sarah Johnson sent you a message about your practice progress.",
-    time: "2 days ago",
-    read: true,
-    href: "/teachers",
-    createdAt: new Date(Date.now() - 48 * 3600000).toISOString()
-  },
-  {
-    id: "notif-5",
-    type: "lesson",
-    title: "Practice Reminder",
-    message: "Time to log today's piano practice session! Keep your streak going.",
-    time: "3 days ago",
-    read: true,
-    href: "/lessons/tracker",
-    createdAt: new Date(Date.now() - 72 * 3600000).toISOString()
-  }
-]
-
 const NOTIFICATIONS_STORAGE_KEY = "pianow_notifications"
 
+// Earlier versions gave everyone the same invented notifications, numbered notif-1 to notif-5
+const OLD_SAMPLE_ID = /^notif-\d$/
+
 export function getStoredNotifications(): NotificationItem[] {
-  if (typeof window === "undefined") return DEFAULT_NOTIFICATIONS
+  if (typeof window === "undefined") return []
   try {
     const raw = localStorage.getItem(NOTIFICATIONS_STORAGE_KEY)
-    if (!raw) {
-      localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(DEFAULT_NOTIFICATIONS))
-      return DEFAULT_NOTIFICATIONS
-    }
-    const parsed = JSON.parse(raw)
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed
-    }
-    return DEFAULT_NOTIFICATIONS
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed.filter(item => !OLD_SAMPLE_ID.test(item.id)) : []
   } catch (e) {
-    return DEFAULT_NOTIFICATIONS
+    return []
   }
 }
 

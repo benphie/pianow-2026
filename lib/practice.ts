@@ -23,80 +23,17 @@ export interface PracticeGoal {
 
 const PRACTICE_STORAGE_KEY = "pianow_practice_sessions"
 
-export const DEFAULT_PRACTICE_SESSIONS: PracticeSessionItem[] = [
-  {
-    id: "ps-1",
-    date: new Date().toISOString().split("T")[0],
-    duration: 45,
-    instrument: "Piano",
-    lesson: "Scales & Arpeggios (C Major & A Minor)",
-    section: "Full 4-octave runs, hands together",
-    bpm: 104,
-    targetBpm: 120,
-    techniques: ["Scales", "Arpeggios", "Technique Warm-up"],
-    notes: "Maintained even finger weight. Left hand thumb tuck felt smoother at 104 BPM.",
-    rating: 5,
-    createdAt: new Date(Date.now() - 3600000).toISOString()
-  },
-  {
-    id: "ps-2",
-    date: new Date(Date.now() - 86400000).toISOString().split("T")[0], // Yesterday
-    duration: 60,
-    instrument: "Piano",
-    lesson: "Chopin Prelude in E Minor (Op. 28 No. 4)",
-    section: "Measures 1 - 12 (Rubato & Voicing)",
-    bpm: 66,
-    targetBpm: 72,
-    techniques: ["Repertoire", "Dynamics & Voicing", "Pedal Control"],
-    notes: "Focused on sustaining left hand chords softly while bringing out the top melody note.",
-    rating: 4,
-    createdAt: new Date(Date.now() - 86400000).toISOString()
-  },
-  {
-    id: "ps-3",
-    date: new Date(Date.now() - 2 * 86400000).toISOString().split("T")[0], // 2 days ago
-    duration: 35,
-    instrument: "Piano",
-    lesson: "Bach Two-Part Invention No. 4 in D Minor",
-    section: "Bars 1 - 18 hands separately then together",
-    bpm: 88,
-    targetBpm: 100,
-    techniques: ["Counterpoint", "Sight Reading", "Finger Independence"],
-    notes: "Strict articulation on sixteenth notes. Need to drill bars 14-16 with metronome tomorrow.",
-    rating: 4,
-    createdAt: new Date(Date.now() - 2 * 86400000).toISOString()
-  },
-  {
-    id: "ps-4",
-    date: new Date(Date.now() - 3 * 86400000).toISOString().split("T")[0], // 3 days ago
-    duration: 50,
-    instrument: "Piano",
-    lesson: "Hanon Virtuoso Pianist Exercises 1-4",
-    section: "Speed building with rhythmic variations",
-    bpm: 112,
-    targetBpm: 120,
-    techniques: ["Technique Warm-up", "Finger Strength"],
-    notes: "Dotted rhythm practice helped overcome tension in 4th and 5th fingers.",
-    rating: 5,
-    createdAt: new Date(Date.now() - 3 * 86400000).toISOString()
-  }
-]
+// Earlier versions gave everyone the same four invented sessions, numbered ps-1 to ps-4
+const OLD_SAMPLE_ID = /^ps-\d$/
 
 export function getStoredPracticeSessions(): PracticeSessionItem[] {
-  if (typeof window === "undefined") return DEFAULT_PRACTICE_SESSIONS
+  if (typeof window === "undefined") return []
   try {
     const raw = localStorage.getItem(PRACTICE_STORAGE_KEY)
-    if (!raw) {
-      localStorage.setItem(PRACTICE_STORAGE_KEY, JSON.stringify(DEFAULT_PRACTICE_SESSIONS))
-      return DEFAULT_PRACTICE_SESSIONS
-    }
-    const parsed = JSON.parse(raw)
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed
-    }
-    return DEFAULT_PRACTICE_SESSIONS
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed.filter(session => !OLD_SAMPLE_ID.test(session.id)) : []
   } catch (e) {
-    return DEFAULT_PRACTICE_SESSIONS
+    return []
   }
 }
 
@@ -173,7 +110,20 @@ export function calculatePracticeStats(sessions: PracticeSessionItem[]) {
     totalHours: (totalMinutes / 60).toFixed(1),
     thisWeekMinutes,
     thisWeekHours: (thisWeekMinutes / 60).toFixed(1),
-    streak: Math.max(streak, 1),
+    streak,
     totalSessions: sessions.length
   }
+}
+
+// Minutes practised on each of the seven days up to and including `today`
+export function minutesByDay(sessions: PracticeSessionItem[], today = new Date()) {
+  return Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6 + index)
+    const date = [day.getFullYear(), day.getMonth() + 1, day.getDate()].map(part => String(part).padStart(2, "0")).join("-")
+
+    return {
+      day: day.toLocaleDateString("en-US", { weekday: "short" }),
+      minutes: sessions.filter(s => s.date === date).reduce((sum, s) => sum + (Number(s.duration) || 0), 0),
+    }
+  })
 }
