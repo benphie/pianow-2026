@@ -61,10 +61,20 @@ The file is safe to run again. If your database was set up from an older version
 ## Step 5: Verify Tables Were Created
 
 1. Go to **Table Editor** in your Supabase dashboard
-2. You should see 13 tables listed
+2. You should see 14 tables listed
 3. Click on any table to see its structure
 
-## Step 6: Test Your Setup
+## Step 6: Choose an Admin
+
+Admins approve teacher applications. The person needs a PIANOW account first. In the **SQL Editor**, run this with their email address, in lower case:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'owner@example.com' RETURNING email, role;
+```
+
+It should return one row. After they reload the site, **Teacher applications** appears in their account menu. Admins can see applicants' contact details, so only give this role to people who need it.
+
+## Step 7: Test Your Setup
 
 1. Start your development server:
    ```bash

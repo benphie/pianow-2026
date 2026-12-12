@@ -443,6 +443,12 @@ const Header = () => {
                   <BookOpen className="h-4 w-4 mr-2.5 text-purple-600" />
                   Learning Progress Tracker
                 </DropdownMenuItem>
+                {user?.role === "admin" && (
+                  <DropdownMenuItem onClick={() => handleNavigate("/admin/applications")} className="cursor-pointer font-medium py-2">
+                    <GraduationCap className="h-4 w-4 mr-2.5 text-purple-600" />
+                    Teacher applications
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={() => handleNavigate("/shop")} className="cursor-pointer font-medium py-2">
                   <ShoppingBag className="h-4 w-4 mr-2.5 text-purple-600" />
                   Music Store

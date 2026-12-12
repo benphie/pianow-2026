@@ -12,6 +12,7 @@ interface ConditionalLayoutProps {
 // Protected routes that require an authenticated user account
 const PROTECTED_PREFIXES = [
   '/account',
+  '/admin',
   '/checkout',
   '/lessons/tracker',
 ]

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/lib/auth-context"
+import { applicationStatusLabel } from "@/lib/types"
 import { apiClient } from "@/lib/api-client"
 import { 
   Music, 
@@ -571,7 +572,7 @@ export default function ProfilePage() {
                               Instructor App
                             </span>
                             <Badge className="bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0 border-amber-300 font-medium">
-                              {teacherApp.status === 'approved' ? 'Approved' : 'Under Review'}
+                              {applicationStatusLabel(teacherApp.status)}
                             </Badge>
                           </div>
                           <p className="text-[11px] text-muted-foreground line-clamp-2">
