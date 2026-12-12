@@ -119,11 +119,21 @@ const config: Config = {
   				to: {
   					height: '0'
   				}
+  			},
+  			// A piano key dipping, to show which one to press
+  			'key-nudge': {
+  				'0%, 60%, 100%': {
+  					transform: 'translateY(0)'
+  				},
+  				'75%': {
+  					transform: 'translateY(6px)'
+  				}
   			}
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
-  			'accordion-up': 'accordion-up 0.2s ease-out'
+  			'accordion-up': 'accordion-up 0.2s ease-out',
+  			'key-nudge': 'key-nudge 1.8s ease-in-out infinite'
   		}
   	}
   },

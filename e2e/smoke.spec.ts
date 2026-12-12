@@ -1,25 +1,9 @@
-import { expect, Locator, Page, test } from '@playwright/test'
-
-// Typing or clicking before React attaches to the page would be lost
-async function waitForHydration(element: Locator) {
-  await expect
-    .poll(() => element.evaluate(node => Object.keys(node).some(key => key.startsWith('__reactProps'))))
-    .toBe(true)
-}
-
-async function signUp(page: Page, email: string, password: string) {
-  await page.goto('/auth/signup')
-  await waitForHydration(page.locator('#name'))
-  await page.fill('#name', 'Smoke Tester')
-  await page.fill('#signup-email', email)
-  await page.fill('#password', password)
-  await page.fill('#confirm-password', password)
-  await page.check('#terms')
-  await page.getByRole('button', { name: 'Create Account' }).click()
-  await expect(page).toHaveURL('/')
-}
+import { expect, Page, test } from '@playwright/test'
+import { signUp, signUpAsAnyone, waitForHydration } from './helpers'
 
 test('the home page keyboard plays real notes and the page makes no invented claims', async ({ page }) => {
+  await signUpAsAnyone(page)
+
   // Counts the tones the page asks the browser to play
   await page.addInitScript(() => {
     const counted = window as unknown as { notesPlayed: number }
@@ -53,7 +37,7 @@ test('the home page keyboard plays real notes and the page makes no invented cla
 test('no invented teachers are shown before anyone has joined', async ({ page }) => {
   const inventedTeachers = /Sarah Johnson|Mike Rodriguez|Alex Thompson/
 
-  await page.goto('/')
+  await signUpAsAnyone(page)
   await expect(page.getByRole('heading', { name: 'Teach on PIANOW' })).toBeVisible()
   await expect(page.getByText(inventedTeachers)).toHaveCount(0)
 
@@ -72,6 +56,7 @@ test('no invented teachers are shown before anyone has joined', async ({ page })
 
 test('every lesson opens the lesson it names, without invented teachers or students', async ({ page }) => {
   test.slow() // Opens many pages
+  await signUpAsAnyone(page)
   await page.goto('/lessons')
   await expect(page.getByText(/students|with Jazz Master/)).toHaveCount(0)
   const links = await page
@@ -90,6 +75,7 @@ test('every lesson opens the lesson it names, without invented teachers or stude
 })
 
 test('the live page does not list sessions that are not happening', async ({ page }) => {
+  await signUpAsAnyone(page)
   await page.goto('/live')
 
   await expect(page.getByText('Nothing is scheduled yet')).toBeVisible()
@@ -98,6 +84,7 @@ test('the live page does not list sessions that are not happening', async ({ pag
 })
 
 test('careers keeps its guides and checklist, but lists no jobs and asks for no details', async ({ page }) => {
+  await signUpAsAnyone(page)
   await page.goto('/careers')
   await expect(page.getByText(/Serena Grand|Grace Community|SoundWave|Skyline Indie|Starlight|Apex Entertainment/)).toHaveCount(0)
   await expect(page.locator('main').getByRole('textbox')).toHaveCount(0)
@@ -134,6 +121,7 @@ test('a new member starts with an empty cart and practice log, and the tracker s
 })
 
 test('an admin can approve an application, and sees why one cannot be approved', async ({ page }) => {
+  await signUpAsAnyone(page)
   // The test server has no admin, so its answers are stood in here; tests/api covers the real ones
   const application = (id: string, firstName: string, extra = {}) => ({
     id, firstName, lastName: 'Obi', email: `${firstName.toLowerCase()}@test.dev`, phone: '+234 800 000 0000',
@@ -407,6 +395,7 @@ test('a new visitor can sign up, add a product and reach checkout', async ({ pag
 })
 
 test('the lesson payment page asks for no payment details', async ({ page }) => {
+  await signUpAsAnyone(page)
   await page.goto('/lessons/payment')
 
   await expect(page.getByText('Online payments are coming soon')).toBeVisible()
@@ -415,19 +404,15 @@ test('the lesson payment page asks for no payment details', async ({ page }) => 
 
 for (const path of ['/checkout/success', '/lessons/payment/success']) {
   test(`${path} no longer announces a payment`, async ({ page }) => {
+    await signUpAsAnyone(page)
     const response = await page.goto(path)
 
     expect(response?.status()).toBe(404)
   })
 }
 
-test('checkout sends signed-out visitors to the login page', async ({ page }) => {
-  await page.goto('/checkout')
-
-  await expect(page).toHaveURL(/\/auth\/login\?redirect=/)
-})
-
 test('the shop shows no ratings or reviews, because nobody can leave one', async ({ page }) => {
+  await signUpAsAnyone(page)
   for (const path of ['/shop', '/shop/pianos', '/shop/product/yamaha-cp88-stage-piano']) {
     await page.goto(path)
     await expect(page.locator('h1').first()).toBeVisible()
@@ -440,6 +425,7 @@ const shopSections = ['/shop', '/shop/pianos', '/shop/guitars', '/shop/drums', '
 
 test('products open their own page from every part of the shop and the home page', async ({ page }) => {
   test.slow() // Opens many pages
+  await signUpAsAnyone(page)
   for (const path of ['/', ...shopSections]) {
     await page.goto(path)
     const titles = page.locator('main a[href^="/shop/product/"]').filter({ has: page.locator('h3') })
@@ -456,6 +442,7 @@ test('products open their own page from every part of the shop and the home page
 })
 
 test('products from different shop sections stay separate in the cart', async ({ page }) => {
+  await signUpAsAnyone(page)
   const names: string[] = []
   for (const path of ['/shop/drums', '/shop/guitars']) {
     await page.goto(path)

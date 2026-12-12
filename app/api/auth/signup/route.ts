@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getUserByEmail, createUser } from '@/lib/supabase-db'
 import { hashPassword, generateToken } from '@/lib/auth-utils'
+import { setSessionCookie } from '@/lib/session'
 
 export const dynamic = 'force-dynamic'
 
@@ -40,10 +41,7 @@ export async function POST(request: NextRequest) {
     // Generate token
     const token = generateToken({ userId: newUser.id, email: newUser.email })
 
-    return NextResponse.json({
-      user: newUser,
-      token,
-    }, { status: 201 })
+    return setSessionCookie(request, NextResponse.json({ user: newUser, token }, { status: 201 }), token)
   } catch (error: any) {
     console.error('Signup error:', error)
     

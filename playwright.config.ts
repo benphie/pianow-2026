@@ -9,18 +9,19 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: `http://127.0.0.1:${PORT}`,
+    // Not 127.0.0.1: middleware always sees that as localhost, so its redirects would change the address
+    baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'node server.js',
-    url: `http://127.0.0.1:${PORT}`,
+    url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 60_000,
     env: {
       PORT: String(PORT),
-      HOSTNAME: '127.0.0.1',
+      HOSTNAME: 'localhost',
       JWT_SECRET: 'e2e-only-secret-that-is-at-least-32-characters',
       // Without this key the server can't write to a real database
       SUPABASE_SERVICE_ROLE_KEY: '',

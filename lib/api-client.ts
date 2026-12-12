@@ -71,7 +71,7 @@ export class ApiClient {
           }
         } catch (_) {}
       }
-      throw new Error(errorMessage)
+      throw Object.assign(new Error(errorMessage), { status: response.status })
     }
 
     if (!isJson) {
@@ -138,11 +138,18 @@ export class ApiClient {
     })
   }
 
-  logout() {
+  // Removes the copy of the login kept in this browser
+  forgetLogin() {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('pianow_token')
       localStorage.removeItem('pianow_user')
     }
+  }
+
+  async logout() {
+    // Only the server can remove the login cookie, so this has to succeed first
+    await this.request('/auth/logout', { method: 'POST' })
+    this.forgetLogin()
   }
 
   // Lessons

@@ -5,6 +5,8 @@ import jwt from 'jsonwebtoken'
 
 const MIN_JWT_SECRET_LENGTH = 32
 
+export const SESSION_COOKIE = 'pianow_session'
+
 // Read lazily so a missing secret fails the request that needs it, not the build
 function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET?.trim()
@@ -53,11 +55,14 @@ export function verifyToken(token: string): JWTPayload | null {
   }
 }
 
-// Extract token from request headers
+// Extract token from request headers: an Authorization header, or else the login cookie
 export function getTokenFromRequest(headers: Headers): string | null {
   const authHeader = headers.get('authorization')
   if (authHeader && authHeader.startsWith('Bearer ')) {
     return authHeader.substring(7)
   }
-  return null
+
+  const cookies = headers.get('cookie')?.split(';') ?? []
+  const session = cookies.map(cookie => cookie.trim()).find(cookie => cookie.startsWith(`${SESSION_COOKIE}=`))
+  return session?.slice(SESSION_COOKIE.length + 1) || null
 }
