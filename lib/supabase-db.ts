@@ -167,53 +167,8 @@ const initialProducts: Product[] = [
 
 const mockProducts: Map<string, Product> = new Map(initialProducts.map(p => [p.id, p]));
 
-// In-memory teachers fallback
-const initialTeachers: Teacher[] = [
-  {
-    id: '1',
-    userId: '1',
-    name: 'Sarah Johnson',
-    bio: 'Concert pianist and educator with over 15 years of international teaching and performing experience.',
-    specialties: ['Classical', 'Jazz', 'Beginner-friendly'],
-    education: ['Juilliard School of Music - MM Piano Performance'],
-    certifications: ['Steinway Educational Partner', 'MTNA Certified'],
-    rating: 4.9,
-    totalStudents: 1234,
-    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=sarah',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: '2',
-    userId: '2',
-    name: 'Mike Rodriguez',
-    bio: 'Touring guitarist and music producer specializing in blues, rock, and modern fingerstyle technique.',
-    specialties: ['Rock', 'Blues', 'Acoustic'],
-    education: ['Berklee College of Music'],
-    certifications: ['Certified Audio Engineer'],
-    rating: 4.8,
-    totalStudents: 987,
-    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=mike',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: '3',
-    userId: '3',
-    name: 'Alex Thompson',
-    bio: 'Session drummer and percussion instructor helping students build groove, timing, and stage confidence.',
-    specialties: ['Rock', 'Jazz', 'Latin'],
-    education: ['Musicians Institute, Hollywood'],
-    certifications: ['Vic Firth Education Team'],
-    rating: 4.7,
-    totalStudents: 756,
-    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=alex',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  }
-];
-
-const mockTeachers: Map<string, Teacher> = new Map(initialTeachers.map(t => [t.id, t]));
+// Only used when no database is configured
+const mockTeachers: Map<string, Teacher> = new Map();
 
 // In-memory carts and orders
 const mockCarts: Map<string, Cart> = new Map();
@@ -812,38 +767,56 @@ export async function createProduct(productData: Partial<Product>): Promise<Prod
 }
 
 // Teachers
+function toTeacher(row: any): Teacher {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    name: row.name,
+    bio: row.bio ?? '',
+    specialties: row.specialties || [],
+    education: row.education || [],
+    certifications: row.certifications || [],
+    rating: Number(row.rating),
+    totalStudents: row.total_students,
+    avatar: row.avatar ?? undefined,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+// Neither of these falls back to memory when the database fails:
+// an outage must not look like "no teachers", or a lost teacher like a saved one
 export async function getTeachers(): Promise<Teacher[]> {
-  if (isSupabaseConfigured) {
-    try {
-      const { data, error } = await supabase
-        .from('teachers')
-        .select('*')
-        .order('created_at', { ascending: false });
-      
-      if (!error && data && data.length > 0) {
-        return data.map(teacher => ({
-          id: teacher.id,
-          userId: teacher.user_id,
-          name: teacher.name,
-          bio: teacher.bio,
-          specialties: teacher.specialties || [],
-          education: teacher.education || [],
-          certifications: teacher.certifications || [],
-          rating: Number(teacher.rating),
-          totalStudents: teacher.total_students,
-          avatar: teacher.avatar,
-          createdAt: teacher.created_at,
-          updatedAt: teacher.updated_at,
-        }));
-      }
-    } catch (e) {
-      console.warn('Supabase getTeachers failed, using fallback:', e);
-    }
-  }
-  return Array.from(mockTeachers.values());
+  if (!isSupabaseConfigured) return Array.from(mockTeachers.values());
+
+  const { data, error } = await supabase
+    .from('teachers')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) throw new Error(`Failed to read teachers: ${error.message}`);
+  return (data ?? []).map(toTeacher);
 }
 
 export async function createTeacher(teacherData: Partial<Teacher>): Promise<Teacher> {
+  if (isSupabaseConfigured) {
+    const { data, error } = await supabase
+      .from('teachers')
+      .insert({
+        user_id: teacherData.userId,
+        name: teacherData.name,
+        bio: teacherData.bio,
+        specialties: teacherData.specialties || [],
+        education: teacherData.education || [],
+        certifications: teacherData.certifications || [],
+      })
+      .select('*')
+      .single();
+
+    if (error) throw new Error(`Failed to save teacher: ${error.message}`);
+    return toTeacher(data);
+  }
+
   const id = `teacher-${Date.now()}`;
   const newTeacher: Teacher = {
     id,
@@ -853,50 +826,12 @@ export async function createTeacher(teacherData: Partial<Teacher>): Promise<Teac
     specialties: teacherData.specialties || [],
     education: teacherData.education || [],
     certifications: teacherData.certifications || [],
-    rating: 5,
+    rating: 0,
     totalStudents: 0,
-    avatar: teacherData.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400',
+    avatar: teacherData.avatar,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
-
-  if (isSupabaseConfigured) {
-    try {
-      const { data, error } = await supabase
-        .from('teachers')
-        .insert({
-          user_id: newTeacher.userId,
-          name: newTeacher.name,
-          bio: newTeacher.bio,
-          specialties: newTeacher.specialties,
-          education: newTeacher.education,
-          certifications: newTeacher.certifications,
-          rating: 0,
-          total_students: 0,
-        })
-        .select('*')
-        .single();
-
-      if (!error && data) {
-        return {
-          id: data.id,
-          userId: data.user_id,
-          name: data.name,
-          bio: data.bio,
-          specialties: data.specialties || [],
-          education: data.education || [],
-          certifications: data.certifications || [],
-          rating: Number(data.rating),
-          totalStudents: data.total_students,
-          avatar: data.avatar,
-          createdAt: data.created_at,
-          updatedAt: data.updated_at,
-        };
-      }
-    } catch (e) {
-      console.warn('Supabase createTeacher failed, storing in memory:', e);
-    }
-  }
 
   mockTeachers.set(id, newTeacher);
   return newTeacher;

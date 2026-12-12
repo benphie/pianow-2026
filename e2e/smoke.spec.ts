@@ -50,6 +50,26 @@ test('the home page keyboard plays real notes and the page makes no invented cla
   await expect(page).toHaveURL('/lessons')
 })
 
+test('no invented teachers are shown before anyone has joined', async ({ page }) => {
+  const inventedTeachers = /Sarah Johnson|Mike Rodriguez|Alex Thompson/
+
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Teach on PIANOW' })).toBeVisible()
+  await expect(page.getByText(inventedTeachers)).toHaveCount(0)
+
+  await page.goto('/lessons/book')
+  await expect(page.getByText("Booking isn't open yet")).toBeVisible()
+  await expect(page.getByText(inventedTeachers)).toHaveCount(0)
+
+  // The old search page now leads to the list
+  await page.goto('/teachers/find')
+  await expect(page).toHaveURL('/teachers')
+  await expect(page.getByText('No teachers have joined yet')).toBeVisible()
+  await expect(page.getByText(inventedTeachers)).toHaveCount(0)
+
+  expect((await page.goto('/teachers/1'))?.status()).toBe(404)
+})
+
 async function openProfileEditor(page: Page) {
   await page.goto('/account/profile')
   const edit = page.getByRole('button', { name: 'Edit Info' })
