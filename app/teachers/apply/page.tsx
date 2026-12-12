@@ -513,6 +513,7 @@ export default function TeacherApplicationPage() {
                   <SelectItem value="EST">Eastern Standard Time (EST)</SelectItem>
                   <SelectItem value="GMT">Greenwich Mean Time (GMT)</SelectItem>
                   <SelectItem value="CET">Central European Time (CET)</SelectItem>
+                  <SelectItem value="EAT">East Africa Time (EAT)</SelectItem>
                   <SelectItem value="JST">Japan Standard Time (JST)</SelectItem>
                   <SelectItem value="AEST">Australian Eastern Standard Time (AEST)</SelectItem>
                 </SelectContent>
