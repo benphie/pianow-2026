@@ -165,7 +165,19 @@ const mockCarts: Map<string, Cart> = new Map();
 const mockOrders: Map<string, Order[]> = new Map();
 
 // Users
-export async function getUserById(id: string): Promise<User | null> {
+function toUser(row: any): User {
+  return {
+    id: row.id,
+    email: row.email,
+    name: row.name,
+    avatar: row.avatar ?? undefined,
+    role: row.role,
+    createdAt: row.created_at ?? row.createdAt,
+    updatedAt: row.updated_at ?? row.updatedAt,
+  };
+}
+
+async function getUserRow(id: string): Promise<any> {
   if (isSupabaseConfigured) {
     try {
       const { data, error } = await supabase
@@ -173,30 +185,28 @@ export async function getUserById(id: string): Promise<User | null> {
         .select('*')
         .eq('id', id)
         .maybeSingle()
-      
-      if (!error && data) {
-        return {
-          id: data.id,
-          email: data.email,
-          name: data.name,
-          avatar: data.avatar,
-          role: data.role,
-          createdAt: data.created_at,
-          updatedAt: data.updated_at,
-        }
-      }
+
+      if (!error && data) return data;
     } catch (e) {
       console.warn('Supabase getUserById failed, using fallback:', e)
     }
   }
 
-  for (const user of mockUsers.values()) {
-    if (user.id === id) {
-      const { password, ...userWithoutPassword } = user;
-      return userWithoutPassword;
-    }
-  }
-  return null;
+  return findMockUserById(id);
+}
+
+export async function getUserById(id: string): Promise<User | null> {
+  const row = await getUserRow(id);
+  return row ? toUser(row) : null;
+}
+
+// The account a token belongs to, unless its sign-ins were ended after the token was made.
+// `issuedAt` is in seconds, like the token's own timestamp.
+export async function getSignedInUser(id: string, issuedAt = 0): Promise<User | null> {
+  const row = await getUserRow(id);
+  if (!row) return null;
+  if (row.sessions_valid_from && issuedAt * 1000 < new Date(row.sessions_valid_from).getTime()) return null;
+  return toUser(row);
 }
 
 // Emails are stored in lower case and matched exactly: `ilike` would treat _ and % in an email as wildcards
@@ -356,6 +366,67 @@ export async function updateUserPassword(userId: string, passwordHash: string): 
   }
 
   if (!updated) throw new Error('Failed to update password: user not found');
+}
+
+// No password matches this, so the account opens only with Google
+const NO_PASSWORD = 'google-only';
+
+// None of the Google functions fall back to memory when the database fails
+export async function getUserByGoogleId(googleId: string): Promise<User | null> {
+  if (isSupabaseConfigured) {
+    const { data, error } = await supabase.from('users').select('*').eq('google_id', googleId).maybeSingle();
+    if (error) throw new Error(`Failed to find Google account: ${error.message}`);
+    return data ? toUser(data) : null;
+  }
+
+  const row = Array.from(mockUsers.values()).find(user => user.google_id === googleId);
+  return row ? toUser(row) : null;
+}
+
+export async function createGoogleUser(identity: { googleId: string; email: string; name: string; avatar?: string }): Promise<User> {
+  const row = {
+    google_id: identity.googleId,
+    email: identity.email,
+    name: identity.name,
+    avatar: identity.avatar ?? null,
+    password_hash: NO_PASSWORD,
+    role: 'user',
+  };
+
+  if (isSupabaseConfigured) {
+    const { data, error } = await supabase.from('users').insert(row).select('*').single();
+    if (error) throw new Error(`Failed to create Google account: ${error.message}`);
+    return toUser(data);
+  }
+
+  const now = new Date().toISOString();
+  const user = { ...row, id: Math.random().toString(36).substring(7), password: NO_PASSWORD, created_at: now, updated_at: now };
+  mockUsers.set(identity.email, user);
+  return toUser(user);
+}
+
+// Opens an existing account with Google from now on. Sign-up never checks who owns an email, so
+// whoever set the old password may be someone else: it and every earlier sign-in stop working.
+// Returns null when the account already belongs to another Google account.
+export async function linkGoogleAccount(userId: string, googleId: string): Promise<User | null> {
+  const changes = {
+    google_id: googleId,
+    password_hash: NO_PASSWORD,
+    // Tokens record whole seconds, so the one issued next must not count as older
+    sessions_valid_from: new Date(Math.floor(Date.now() / 1000) * 1000).toISOString(),
+  };
+
+  if (isSupabaseConfigured) {
+    const { data, error } = await supabase
+      .from('users').update(changes).eq('id', userId).is('google_id', null).select('*').maybeSingle();
+    if (error) throw new Error(`Failed to link Google account: ${error.message}`);
+    return data ? toUser(data) : null;
+  }
+
+  const user = findMockUserById(userId);
+  if (!user || user.google_id) return null;
+  Object.assign(user, changes, { password: NO_PASSWORD });
+  return toUser(user);
 }
 
 function toUserProfile(row: any): UserProfile {

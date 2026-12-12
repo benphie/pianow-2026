@@ -17,16 +17,7 @@ interface AuthContextType {
   isLoading: boolean
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>
   signup: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>
-  socialLogin: (params: {
-    provider: 'google' | 'kingschat'
-    email?: string
-    phone?: string
-    name?: string
-    avatar?: string
-    password?: string
-    kingschatHandle?: string
-    mode?: 'login' | 'signup'
-  }) => Promise<{ success: boolean; user?: User; error?: string }>
+  googleLogin: (credential: string) => Promise<{ success: boolean; linked?: boolean; error?: string }>
   logout: () => void
   isAuthenticated: boolean
 }
@@ -145,30 +136,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const socialLogin = async (params: {
-    provider: 'google' | 'kingschat'
-    email?: string
-    phone?: string
-    name?: string
-    avatar?: string
-    password?: string
-    kingschatHandle?: string
-    mode?: 'login' | 'signup'
-  }): Promise<{ success: boolean; user?: User; error?: string }> => {
+  const googleLogin = async (credential: string) => {
     try {
-      setIsLoading(true)
-      const res = await apiClient.socialLogin(params)
-      setUser(res.user)
-      setIsLoading(false)
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('pianow_auth_change'))
-      }
-      return { success: true, user: res.user }
+      const { user: signedInUser, linked } = await apiClient.googleLogin(credential)
+      setUser(signedInUser)
+      window.dispatchEvent(new Event('pianow_auth_change'))
+      return { success: true, linked }
     } catch (error: any) {
-      console.error('Social login error:', error)
-      setIsLoading(false)
-      const errorMessage = error?.message || `Failed to sign in with ${params.provider}. Please try again.`
-      return { success: false, error: errorMessage }
+      console.error('Google sign-in error:', error)
+      return { success: false, error: error?.message || 'Please try again.' }
     }
   }
 
@@ -186,7 +162,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isLoading,
     login,
     signup,
-    socialLogin,
+    googleLogin,
     logout,
     isAuthenticated: !!user
   }

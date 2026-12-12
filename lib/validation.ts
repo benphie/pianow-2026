@@ -41,6 +41,8 @@ export const changePasswordInput = z.object({
   newPassword: z.string().min(8, 'New password must be at least 8 characters long').max(72),
 })
 
+export const googleSignInInput = z.object({ credential: z.string().min(1).max(8000) })
+
 export const profileInput = z.object({
   name: requiredText(100),
   phone: text(40),

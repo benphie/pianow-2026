@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { POST as login } from '@/app/api/auth/login/route'
 import { GET as me } from '@/app/api/auth/me/route'
 import { POST as signup } from '@/app/api/auth/signup/route'
-import { POST as social } from '@/app/api/auth/social/route'
 import { apiRequest, uniqueEmail } from '../helpers'
 
 afterEach(() => {
@@ -106,15 +105,5 @@ describe('session check', () => {
     const forged = jwt.sign({ userId: '1', email: 'x@test.dev' }, 'a-different-secret-that-is-also-32-characters')
 
     expect((await me(apiRequest('/api/auth/me', { token: forged }))).status).toBe(401)
-  })
-})
-
-describe('social sign-in', () => {
-  it('stays disabled and never issues a session', async () => {
-    const res = await social()
-    const body = await res.json()
-
-    expect(res.status).toBe(503)
-    expect(body.token).toBeUndefined()
   })
 })

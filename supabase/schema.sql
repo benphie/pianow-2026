@@ -287,6 +287,11 @@ ALTER TABLE teachers ADD COLUMN IF NOT EXISTS certifications TEXT[] NOT NULL DEF
 ALTER TABLE carts ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb;
 
+-- Google sign-in. Tokens made before sessions_valid_from no longer work.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS sessions_valid_from TIMESTAMPTZ;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_id ON users (google_id);
+
 -- Applications used to keep the email as typed; lookups now match the lower-case form exactly
 UPDATE teacher_applications SET email = lower(trim(email)) WHERE email <> lower(trim(email));
 
