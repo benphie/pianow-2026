@@ -80,10 +80,10 @@ export default function SignupPage() {
       return
     }
 
-    if (password.length < 6) {
+    if (password.length < 8) {
       toast({
         title: "Password Too Short",
-        description: "Password must be at least 6 characters long.",
+        description: "Password must be at least 8 characters long.",
         variant: "destructive"
       })
       setLoading(false);
@@ -287,7 +287,7 @@ export default function SignupPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full rounded-xl px-4 py-3 bg-white/10 border border-white/20 text-white placeholder-white/50 outline-none focus:ring-2 focus:ring-purple-500 pr-12"
-                  placeholder="Create password"
+                  placeholder="Create password (8 characters or more)"
                   aria-label="Password"
                 />
                 <button

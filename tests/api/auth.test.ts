@@ -49,6 +49,15 @@ describe('sign-up', () => {
 
     expect(res.status).toBe(400)
   })
+
+  it('refuses a password shorter than 8 characters, without saving an account', async () => {
+    const email = uniqueEmail()
+    const res = await signup(apiRequest('/api/auth/signup', { method: 'POST', body: { name: 'Jane', email, password: '1234567' } }))
+
+    expect(res.status).toBe(400)
+    expect((await res.json()).error).toBe('Password must be at least 8 characters long')
+    expect((await signUp(email)).status).toBe(201)
+  })
 })
 
 describe('login', () => {
