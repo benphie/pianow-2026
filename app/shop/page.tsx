@@ -12,7 +12,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { 
-  Star, 
   ShoppingCart, 
   Search, 
   Filter, 
@@ -41,8 +40,6 @@ export default function ShopPage() {
       price: 2499,
       originalPrice: 2799,
       image: "/PHOTOS FOR THE APP/YAMAHA CP88/Yamaha CP88.avif",
-      rating: 4.9,
-      reviews: 156,
       badge: "Professional",
       category: "Stage Piano",
       mainCategory: "Pianos"
@@ -54,8 +51,6 @@ export default function ShopPage() {
       price: 899,
       originalPrice: 1099,
       image: "/PHOTOS FOR THE APP/P 125/P125a.jpg",
-      rating: 4.8,
-      reviews: 245,
       badge: "Best Seller",
       category: "Digital Piano",
       mainCategory: "Pianos"
@@ -66,8 +61,6 @@ export default function ShopPage() {
       brand: "Yamaha",
       price: 299,
       image: "/PHOTOS FOR THE APP/YAMAHA NP 32/Yamaha NP-32.avif",
-      rating: 4.6,
-      reviews: 189,
       badge: "Portable",
       category: "Portable Piano"
     },
@@ -77,8 +70,6 @@ export default function ShopPage() {
       brand: "Yamaha",
       price: 399,
       image: "/PHOTOS FOR THE APP/YAMAHA PSR E 473/Yamaha PSR-E473.jpg",
-      rating: 4.5,
-      reviews: 312,
       badge: "Beginner",
       category: "Keyboard"
     },
@@ -88,8 +79,6 @@ export default function ShopPage() {
       brand: "Yamaha",
       price: 1299,
       image: "/PHOTOS FOR THE APP/YAMAHA YDP 145/Yamaha YDP-145 Arius.avif",
-      rating: 4.7,
-      reviews: 178,
       badge: "Home Piano",
       category: "Digital Piano"
     },
@@ -102,8 +91,6 @@ export default function ShopPage() {
       price: 899,
       originalPrice: 1099,
       image: "/PHOTOS FOR THE APP/CASIO PRIVIA PX 870/Casio Privia PX-870.avif",
-      rating: 4.7,
-      reviews: 203,
       badge: "Best Seller",
       category: "Digital Piano"
     },
@@ -113,8 +100,6 @@ export default function ShopPage() {
       brand: "Casio",
       price: 1199,
       image: "/PHOTOS FOR THE APP/CASIO PRIVIA PXS1100/Casio Privia PX-S1100.avif",
-      rating: 4.8,
-      reviews: 134,
       badge: "Slim Design",
       category: "Digital Piano"
     },
@@ -124,8 +109,6 @@ export default function ShopPage() {
       brand: "Casio",
       price: 199,
       image: "/PHOTOS FOR THE APP/casio CT x700/Casio CT-X700.avif",
-      rating: 4.4,
-      reviews: 267,
       badge: "Value",
       category: "Keyboard"
     },
@@ -135,8 +118,6 @@ export default function ShopPage() {
       brand: "Casio",
       price: 299,
       image: "/PHOTOS FOR THE APP/CASIO LK S450/Casio LK-S450.avif",
-      rating: 4.5,
-      reviews: 198,
       badge: "Learning",
       category: "Keyboard"
     },
@@ -149,8 +130,6 @@ export default function ShopPage() {
       price: 1899,
       originalPrice: 2199,
       image: "/PHOTOS FOR THE APP/KAWAI ES920/Kawai ES920a.jpg",
-      rating: 4.8,
-      reviews: 127,
       badge: "Premium",
       category: "Digital Piano"
     },
@@ -160,8 +139,6 @@ export default function ShopPage() {
       brand: "Kawai",
       price: 999,
       image: "/PHOTOS FOR THE APP/KAWAI ES120/Kawai ES120a.jpg",
-      rating: 4.6,
-      reviews: 156,
       badge: "Compact",
       category: "Digital Piano"
     },
@@ -171,8 +148,6 @@ export default function ShopPage() {
       brand: "Kawai",
       price: 1299,
       image: "/PHOTOS FOR THE APP/KAWAI KDP 120/Kawai KDP120.jpg",
-      rating: 4.7,
-      reviews: 89,
       badge: "Furniture Style",
       category: "Digital Piano"
     },
@@ -184,8 +159,6 @@ export default function ShopPage() {
       brand: "Roland",
       price: 799,
       image: "/PHOTOS FOR THE APP/ROLAND FP 30X/Roland FP-30X.jpg",
-      rating: 4.6,
-      reviews: 189,
       badge: "Compact",
       category: "Digital Piano"
     },
@@ -195,8 +168,6 @@ export default function ShopPage() {
       brand: "Roland",
       price: 2899,
       image: "/PHOTOS FOR THE APP/ROLAND RD 2000/Roland RD-2000.jpg",
-      rating: 4.9,
-      reviews: 67,
       badge: "Professional",
       category: "Stage Piano"
     },
@@ -206,8 +177,6 @@ export default function ShopPage() {
       brand: "Roland",
       price: 1899,
       image: "/PHOTOS FOR THE APP/ROLAND RD 88/Roland RD-88.jpg",
-      rating: 4.8,
-      reviews: 98,
       badge: "Portable Pro",
       category: "Stage Piano"
     },
@@ -217,8 +186,6 @@ export default function ShopPage() {
       brand: "Roland",
       price: 999,
       image: "/PHOTOS FOR THE APP/ROLAND RP 107/Roland RP-107.jpg",
-      rating: 4.5,
-      reviews: 145,
       badge: "Home Piano",
       category: "Digital Piano"
     },
@@ -231,8 +198,6 @@ export default function ShopPage() {
       price: 3299,
       originalPrice: 3599,
       image: "/PHOTOS FOR THE APP/KORG GRAND STAGE 88/Korg Grandstage 88.jpg",
-      rating: 4.9,
-      reviews: 89,
       badge: "Flagship",
       category: "Stage Piano"
     },
@@ -242,8 +207,6 @@ export default function ShopPage() {
       brand: "Korg",
       price: 599,
       image: "/PHOTOS FOR THE APP/KORG B2/Korg B2.png",
-      rating: 4.4,
-      reviews: 178,
       badge: "Entry Level",
       category: "Digital Piano"
     },
@@ -253,8 +216,6 @@ export default function ShopPage() {
       brand: "Korg",
       price: 799,
       image: "/PHOTOS FOR THE APP/KORG D1/Korg D1a.jpg",
-      rating: 4.6,
-      reviews: 123,
       badge: "Slim Design",
       category: "Digital Piano"
     },
@@ -264,8 +225,6 @@ export default function ShopPage() {
       brand: "Korg",
       price: 1499,
       image: "/PHOTOS FOR THE APP/KORG LP380/Korg LP-380U.png",
-      rating: 4.7,
-      reviews: 67,
       badge: "Furniture Style",
       category: "Digital Piano"
     },
@@ -277,8 +236,6 @@ export default function ShopPage() {
       brand: "Kurzweil",
       price: 899,
       image: "/PHOTOS FOR THE APP/Kurzweil SP1.jpg",
-      rating: 4.5,
-      reviews: 89,
       badge: "Stage Ready",
       category: "Stage Piano"
     },
@@ -288,8 +245,6 @@ export default function ShopPage() {
       brand: "Kurzweil",
       price: 1299,
       image: "/PHOTOS FOR THE APP/KURZWEIL SP6/SP6.jpg",
-      rating: 4.7,
-      reviews: 56,
       badge: "Professional",
       category: "Stage Piano",
       mainCategory: "Pianos"
@@ -301,8 +256,6 @@ export default function ShopPage() {
       brand: "Fender",
       price: 799.99,
       image: "/electric-guitar.png",
-      rating: 4.7,
-      reviews: 234,
       badge: "Popular",
       category: "Electric Guitar",
       mainCategory: "Guitars"
@@ -313,8 +266,6 @@ export default function ShopPage() {
       brand: "Gibson",
       price: 2499.99,
       image: "/guitar-hero.png",
-      rating: 4.9,
-      reviews: 189,
       badge: "Premium",
       category: "Electric Guitar",
       mainCategory: "Guitars"
@@ -325,8 +276,6 @@ export default function ShopPage() {
       brand: "Martin",
       price: 2999.99,
       image: "/guitar-lesson.png",
-      rating: 4.8,
-      reviews: 156,
       badge: "Classic",
       category: "Acoustic Guitar",
       mainCategory: "Guitars"
@@ -337,8 +286,6 @@ export default function ShopPage() {
       brand: "Taylor",
       price: 3999.99,
       image: "/guitar-hero.png",
-      rating: 4.9,
-      reviews: 203,
       badge: "Premium",
       category: "Acoustic Guitar",
       mainCategory: "Guitars"
@@ -349,8 +296,6 @@ export default function ShopPage() {
       brand: "Yamaha",
       price: 199.99,
       image: "/electric-guitar.png",
-      rating: 4.6,
-      reviews: 312,
       badge: "Best Value",
       category: "Acoustic Guitar",
       mainCategory: "Guitars"
@@ -361,8 +306,6 @@ export default function ShopPage() {
       brand: "Ibanez",
       price: 999.99,
       image: "/electric-guitar.png",
-      rating: 4.7,
-      reviews: 178,
       badge: "Professional",
       category: "Electric Guitar",
       mainCategory: "Guitars"
@@ -373,8 +316,6 @@ export default function ShopPage() {
       brand: "Epiphone",
       price: 599.99,
       image: "/guitar-hero.png",
-      rating: 4.5,
-      reviews: 267,
       badge: "Best Seller",
       category: "Electric Guitar",
       mainCategory: "Guitars"
@@ -385,8 +326,6 @@ export default function ShopPage() {
       brand: "PRS",
       price: 899.99,
       image: "/combo.jpg",
-      rating: 4.8,
-      reviews: 145,
       badge: "Popular",
       category: "Electric Guitar",
       mainCategory: "Guitars"
@@ -398,8 +337,6 @@ export default function ShopPage() {
       brand: "Roland",
       price: 1699.99,
       image: "/roland-drums.png",
-      rating: 4.8,
-      reviews: 198,
       badge: "Professional",
       category: "Electronic Drums",
       mainCategory: "Drums"
@@ -410,8 +347,6 @@ export default function ShopPage() {
       brand: "Alesis",
       price: 379.99,
       image: "/drums-hero.png",
-      rating: 4.5,
-      reviews: 423,
       badge: "Best Value",
       category: "Electronic Drums",
       mainCategory: "Drums"
@@ -422,8 +357,6 @@ export default function ShopPage() {
       brand: "Pearl",
       price: 699.99,
       image: "/drum-lesson.png",
-      rating: 4.6,
-      reviews: 267,
       badge: "Popular",
       category: "Acoustic Drums",
       mainCategory: "Drums"
@@ -434,8 +367,6 @@ export default function ShopPage() {
       brand: "DW",
       price: 1999.99,
       image: "/roland-drums.png",
-      rating: 4.9,
-      reviews: 134,
       badge: "Premium",
       category: "Acoustic Drums",
       mainCategory: "Drums"
@@ -446,8 +377,6 @@ export default function ShopPage() {
       brand: "Yamaha",
       price: 899.99,
       image: "/drums-hero.png",
-      rating: 4.7,
-      reviews: 189,
       badge: "Professional",
       category: "Acoustic Drums",
       mainCategory: "Drums"
@@ -458,8 +387,6 @@ export default function ShopPage() {
       brand: "Roland",
       price: 2499.99,
       image: "/roland-drums.png",
-      rating: 4.9,
-      reviews: 98,
       badge: "Flagship",
       category: "Electronic Drums",
       mainCategory: "Drums"
@@ -471,8 +398,6 @@ export default function ShopPage() {
       brand: "Shure",
       price: 99.99,
       image: "/placeholder.svg?height=300&width=300",
-      rating: 4.8,
-      reviews: 1234,
       badge: "Classic",
       category: "Microphone",
       mainCategory: "Audio Equipment"
@@ -483,8 +408,6 @@ export default function ShopPage() {
       brand: "Audio-Technica",
       price: 149.99,
       image: "/placeholder.svg?height=300&width=300",
-      rating: 4.7,
-      reviews: 856,
       badge: "Best Seller",
       category: "Headphones",
       mainCategory: "Audio Equipment"
@@ -495,8 +418,6 @@ export default function ShopPage() {
       brand: "Focusrite",
       price: 169.99,
       image: "/placeholder.svg?height=300&width=300",
-      rating: 4.8,
-      reviews: 678,
       badge: "Popular",
       category: "Audio Interface",
       mainCategory: "Audio Equipment"
@@ -507,8 +428,6 @@ export default function ShopPage() {
       brand: "Rode",
       price: 229.99,
       image: "/placeholder.svg?height=300&width=300",
-      rating: 4.7,
-      reviews: 445,
       badge: "Professional",
       category: "Microphone",
       mainCategory: "Audio Equipment"
@@ -519,8 +438,6 @@ export default function ShopPage() {
       brand: "JBL",
       price: 399.99,
       image: "/placeholder.svg?height=300&width=300",
-      rating: 4.6,
-      reviews: 234,
       badge: "Portable",
       category: "Speaker",
       mainCategory: "Audio Equipment"
@@ -531,8 +448,6 @@ export default function ShopPage() {
       brand: "Yamaha",
       price: 199.99,
       image: "/placeholder.svg?height=300&width=300",
-      rating: 4.5,
-      reviews: 312,
       badge: "Compact",
       category: "Mixer",
       mainCategory: "Audio Equipment"
@@ -543,8 +458,6 @@ export default function ShopPage() {
       brand: "Sony",
       price: 349.99,
       image: "/placeholder.svg?height=300&width=300",
-      rating: 4.8,
-      reviews: 567,
       badge: "Wireless",
       category: "Headphones",
       mainCategory: "Audio Equipment"
@@ -555,8 +468,6 @@ export default function ShopPage() {
       brand: "PreSonus",
       price: 99.99,
       image: "/placeholder.svg?height=300&width=300",
-      rating: 4.6,
-      reviews: 289,
       badge: "Entry Level",
       category: "Audio Interface",
       mainCategory: "Audio Equipment"
@@ -568,8 +479,6 @@ export default function ShopPage() {
       brand: "Fender",
       price: 29.99,
       image: "/accessories1.avif",
-      rating: 4.5,
-      reviews: 456,
       badge: "Essential",
       category: "Guitar Accessories",
       mainCategory: "Accessories"
@@ -580,8 +489,6 @@ export default function ShopPage() {
       brand: "D'Addario",
       price: 9.99,
       image: "/accessories2.avif",
-      rating: 4.7,
-      reviews: 1234,
       badge: "Best Seller",
       category: "Guitar Accessories",
       mainCategory: "Accessories"
@@ -592,8 +499,6 @@ export default function ShopPage() {
       brand: "Boss",
       price: 99.99,
       image: "/accessories3.avif",
-      rating: 4.8,
-      reviews: 789,
       badge: "Professional",
       category: "Guitar Accessories",
       mainCategory: "Accessories"
@@ -604,8 +509,6 @@ export default function ShopPage() {
       brand: "On-Stage",
       price: 39.99,
       image: "/accessories1.avif",
-      rating: 4.4,
-      reviews: 234,
       badge: "Sturdy",
       category: "Piano Accessories",
       mainCategory: "Accessories"
@@ -616,8 +519,6 @@ export default function ShopPage() {
       brand: "Vic Firth",
       price: 12.99,
       image: "/accessories2.avif",
-      rating: 4.6,
-      reviews: 567,
       badge: "Popular",
       category: "Drum Accessories",
       mainCategory: "Accessories"
@@ -628,8 +529,6 @@ export default function ShopPage() {
       brand: "Zildjian",
       price: 299.99,
       image: "/accessories3.avif",
-      rating: 4.8,
-      reviews: 345,
       badge: "Premium",
       category: "Drum Accessories",
       mainCategory: "Accessories"
@@ -744,8 +643,6 @@ export default function ShopPage() {
           return b.price - a.price
         case "name":
           return a.name.localeCompare(b.name)
-        case "rating":
-          return b.rating - a.rating
         default:
           return 0
       }
@@ -926,7 +823,6 @@ export default function ShopPage() {
                 <SelectItem value="price-low">Price: Low to High</SelectItem>
                 <SelectItem value="price-high">Price: High to Low</SelectItem>
                 <SelectItem value="name">Name: A to Z</SelectItem>
-                <SelectItem value="rating">Highest Rated</SelectItem>
               </SelectContent>
             </Select>
             <Sheet>
@@ -1002,11 +898,6 @@ export default function ShopPage() {
                     </span>
                   )}
                   <span className="text-xl font-bold">${product.price}</span>
-                </div>
-                <div className="flex items-center text-sm">
-                  <Star className="h-4 w-4 text-yellow-400 mr-1" />
-                  <span>{product.rating}</span>
-                  <span className="text-muted-foreground ml-1">({product.reviews})</span>
                 </div>
               </div>
               <div className="flex items-center justify-between text-sm pt-1">

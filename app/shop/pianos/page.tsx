@@ -25,8 +25,6 @@ const pianos = [
     type: "Stage Piano",
     keys: 88,
     weighted: true,
-    rating: 4.9,
-    reviews: 156,
     badge: "Professional",
   },
   {
@@ -39,8 +37,6 @@ const pianos = [
     type: "Digital Piano",
     keys: 88,
     weighted: true,
-    rating: 4.8,
-    reviews: 245,
     badge: "Best Seller",
   },
   {
@@ -52,8 +48,6 @@ const pianos = [
     type: "Portable Piano",
     keys: 76,
     weighted: false,
-    rating: 4.6,
-    reviews: 189,
     badge: "Portable",
   },
   {
@@ -65,8 +59,6 @@ const pianos = [
     type: "Keyboard",
     keys: 61,
     weighted: false,
-    rating: 4.5,
-    reviews: 312,
     badge: "Beginner",
   },
   {
@@ -78,8 +70,6 @@ const pianos = [
     type: "Digital Piano",
     keys: 88,
     weighted: true,
-    rating: 4.7,
-    reviews: 178,
     badge: "Home Piano",
   },
   // Casio Pianos
@@ -93,8 +83,6 @@ const pianos = [
     type: "Digital Piano",
     keys: 88,
     weighted: true,
-    rating: 4.7,
-    reviews: 203,
     badge: "Best Seller",
   },
   {
@@ -106,8 +94,6 @@ const pianos = [
     type: "Digital Piano",
     keys: 88,
     weighted: true,
-    rating: 4.8,
-    reviews: 134,
     badge: "Slim Design",
   },
   {
@@ -119,8 +105,6 @@ const pianos = [
     type: "Keyboard",
     keys: 61,
     weighted: false,
-    rating: 4.4,
-    reviews: 267,
     badge: "Value",
   },
   {
@@ -132,8 +116,6 @@ const pianos = [
     type: "Keyboard",
     keys: 61,
     weighted: false,
-    rating: 4.5,
-    reviews: 198,
     badge: "Learning",
   },
   // Kawai Pianos
@@ -147,8 +129,6 @@ const pianos = [
     type: "Digital Piano",
     keys: 88,
     weighted: true,
-    rating: 4.8,
-    reviews: 127,
     badge: "Premium",
   },
   {
@@ -160,8 +140,6 @@ const pianos = [
     type: "Digital Piano",
     keys: 88,
     weighted: true,
-    rating: 4.6,
-    reviews: 156,
     badge: "Compact",
   },
   {
@@ -173,8 +151,6 @@ const pianos = [
     type: "Digital Piano",
     keys: 88,
     weighted: true,
-    rating: 4.7,
-    reviews: 89,
     badge: "Furniture Style",
   },
   // Roland Pianos
@@ -187,8 +163,6 @@ const pianos = [
     type: "Digital Piano",
     keys: 88,
     weighted: true,
-    rating: 4.6,
-    reviews: 189,
     badge: "Compact",
   },
   {
@@ -200,8 +174,6 @@ const pianos = [
     type: "Stage Piano",
     keys: 88,
     weighted: true,
-    rating: 4.9,
-    reviews: 67,
     badge: "Professional",
   },
   {
@@ -213,8 +185,6 @@ const pianos = [
     type: "Stage Piano",
     keys: 88,
     weighted: true,
-    rating: 4.8,
-    reviews: 98,
     badge: "Portable Pro",
   },
   {
@@ -226,8 +196,6 @@ const pianos = [
     type: "Digital Piano",
     keys: 88,
     weighted: true,
-    rating: 4.5,
-    reviews: 145,
     badge: "Home Piano",
   },
   // Korg Pianos
@@ -241,8 +209,6 @@ const pianos = [
     type: "Stage Piano",
     keys: 88,
     weighted: true,
-    rating: 4.9,
-    reviews: 89,
     badge: "Flagship",
   },
   {
@@ -254,8 +220,6 @@ const pianos = [
     type: "Digital Piano",
     keys: 88,
     weighted: true,
-    rating: 4.4,
-    reviews: 178,
     badge: "Entry Level",
   },
   {
@@ -267,8 +231,6 @@ const pianos = [
     type: "Digital Piano",
     keys: 88,
     weighted: true,
-    rating: 4.6,
-    reviews: 123,
     badge: "Slim Design",
   },
   {
@@ -280,8 +242,6 @@ const pianos = [
     type: "Digital Piano",
     keys: 88,
     weighted: true,
-    rating: 4.7,
-    reviews: 67,
     badge: "Furniture Style",
   },
   // Other Brands
@@ -294,8 +254,6 @@ const pianos = [
     type: "Stage Piano",
     keys: 88,
     weighted: true,
-    rating: 4.5,
-    reviews: 89,
     badge: "Stage Ready",
   },
   {
@@ -307,8 +265,6 @@ const pianos = [
     type: "Stage Piano",
     keys: 88,
     weighted: true,
-    rating: 4.7,
-    reviews: 56,
     badge: "Professional",
   },
 ]
@@ -591,11 +547,6 @@ export default function PianosPage() {
                         )}
                         <span className="font-bold">${piano.price}</span>
                       </div>
-                      {piano.rating && (
-                        <div className="flex items-center text-sm text-muted-foreground">
-                          ⭐ {piano.rating} ({piano.reviews})
-                        </div>
-                      )}
                     </div>
                     {piano.badge && (
                       <div className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded inline-block">

@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Star, ShoppingCart, Heart, Truck, Shield, RotateCcw, Music, Headphones, Volume2 } from "lucide-react"
+import { ShoppingCart, Heart, Truck, Shield, RotateCcw, Music, Headphones, Volume2 } from "lucide-react"
 import { useParams } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 import Link from "next/link"
@@ -17,8 +17,6 @@ interface InstrumentDetails {
   name: string
   price: number
   originalPrice: number
-  rating: number
-  reviews: number
   inStock: boolean
   stockCount: number
   category: string
@@ -37,8 +35,6 @@ const instruments: Record<string, InstrumentDetails> = {
     name: "Yamaha P-125 Digital Piano",
     price: 899,
     originalPrice: 1099,
-    rating: 4.8,
-    reviews: 245,
     inStock: true,
     stockCount: 12,
     category: "Digital Piano",
@@ -79,8 +75,6 @@ const instruments: Record<string, InstrumentDetails> = {
     name: "Yamaha P-45 Digital Piano",
     price: 549,
     originalPrice: 649,
-    rating: 4.6,
-    reviews: 189,
     inStock: true,
     stockCount: 8,
     category: "Digital Piano",
@@ -118,8 +112,6 @@ const instruments: Record<string, InstrumentDetails> = {
     name: "Casio PX-160 Digital Piano",
     price: 649,
     originalPrice: 799,
-    rating: 4.7,
-    reviews: 156,
     inStock: true,
     stockCount: 15,
     category: "Digital Piano",
@@ -158,8 +150,6 @@ const instruments: Record<string, InstrumentDetails> = {
     name: "Roland FP-30X Digital Piano",
     price: 799,
     originalPrice: 899,
-    rating: 4.9,
-    reviews: 203,
     inStock: true,
     stockCount: 6,
     category: "Digital Piano",
@@ -198,8 +188,6 @@ const instruments: Record<string, InstrumentDetails> = {
     name: "Fender Player Stratocaster Electric Guitar",
     price: 699,
     originalPrice: 799,
-    rating: 4.8,
-    reviews: 312,
     inStock: true,
     stockCount: 9,
     category: "Electric Guitar",
@@ -238,8 +226,6 @@ const instruments: Record<string, InstrumentDetails> = {
     name: "Gibson Les Paul Studio Electric Guitar",
     price: 1299,
     originalPrice: 1499,
-    rating: 4.9,
-    reviews: 187,
     inStock: true,
     stockCount: 4,
     category: "Electric Guitar",
@@ -278,8 +264,6 @@ const instruments: Record<string, InstrumentDetails> = {
     name: "Yamaha FG800 Acoustic Guitar",
     price: 199,
     originalPrice: 249,
-    rating: 4.6,
-    reviews: 445,
     inStock: true,
     stockCount: 22,
     category: "Acoustic Guitar",
@@ -318,8 +302,6 @@ const instruments: Record<string, InstrumentDetails> = {
     name: "Pearl Vision VML Drum Kit",
     price: 899,
     originalPrice: 1099,
-    rating: 4.7,
-    reviews: 134,
     inStock: true,
     stockCount: 7,
     category: "Drum Kit",
@@ -357,8 +339,6 @@ const instruments: Record<string, InstrumentDetails> = {
     name: "Audio-Technica ATH-M50x Professional Headphones",
     price: 169,
     originalPrice: 199,
-    rating: 4.8,
-    reviews: 523,
     inStock: true,
     stockCount: 18,
     category: "Audio Equipment",
@@ -396,8 +376,6 @@ const instruments: Record<string, InstrumentDetails> = {
     name: "Focusrite Scarlett 2i2 Audio Interface",
     price: 179,
     originalPrice: 219,
-    rating: 4.9,
-    reviews: 267,
     inStock: true,
     stockCount: 14,
     category: "Audio Equipment",
@@ -534,11 +512,6 @@ export default function ProductDetailPage() {
             </div>
             <h1 className="text-3xl font-bold mb-2">{product.name}</h1>
             <div className="flex items-center space-x-4 mb-4">
-              <div className="flex items-center">
-                <Star className="h-5 w-5 text-yellow-400 mr-1" />
-                <span className="font-medium">{product.rating}</span>
-                <span className="text-muted-foreground ml-1">({product.reviews} reviews)</span>
-              </div>
               {product.inStock && (
                 <Badge variant="secondary">In Stock ({product.stockCount} left)</Badge>
               )}
@@ -614,10 +587,9 @@ export default function ProductDetailPage() {
       {/* Product Details Tabs */}
       <div className="mt-12">
         <Tabs defaultValue="description" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="description">Description</TabsTrigger>
             <TabsTrigger value="specifications">Specifications</TabsTrigger>
-            <TabsTrigger value="reviews">Reviews ({product.reviews})</TabsTrigger>
           </TabsList>
           
           <TabsContent value="description" className="space-y-4">
@@ -657,41 +629,6 @@ export default function ProductDetailPage() {
               </CardContent>
             </Card>
           </TabsContent>
-          
-          <TabsContent value="reviews">
-            <Card>
-              <CardHeader>
-                <CardTitle>Customer Reviews</CardTitle>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="flex items-center space-x-4">
-                      <div className="text-3xl font-bold">{product.rating}</div>
-                      <div>
-                        <div className="flex items-center">
-                          {[1,2,3,4,5].map((star) => (
-                            <Star 
-                              key={star} 
-                              className={`h-5 w-5 ${
-                                star <= Math.floor(product.rating) 
-                                  ? 'text-yellow-400 fill-current' 
-                                  : 'text-gray-300'
-                              }`} 
-                            />
-                          ))}
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          Based on {product.reviews} reviews
-                        </p>
-                      </div>
-                    </div>
-                    <p className="text-muted-foreground">
-                      Customer reviews and ratings will be displayed here. This is a placeholder for the review system.
-                    </p>
-                  </div>
-                </CardContent>
-              </CardHeader>
-            </Card>
-          </TabsContent>
         </Tabs>
       </div>
 
@@ -717,10 +654,6 @@ export default function ProductDetailPage() {
                     <h3 className="font-semibold mb-2">{relatedProduct.name}</h3>
                     <div className="flex items-center justify-between">
                       <span className="text-lg font-bold">${relatedProduct.price}</span>
-                      <div className="flex items-center">
-                        <Star className="h-4 w-4 text-yellow-400 mr-1" />
-                        <span className="text-sm">{relatedProduct.rating}</span>
-                      </div>
                     </div>
                   </CardContent>
                 </Card>
