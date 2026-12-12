@@ -1,13 +1,15 @@
 
 "use client"
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { motion } from "motion/react";
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/lib/auth-context"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
 import GoogleSignIn, { googleSignInEnabled } from "@/components/auth/google-sign-in"
+import { AuthLink } from "@/components/auth/auth-link"
+import { toastOnNextPage } from "@/lib/next-page-toast"
+import { safeRedirect } from "@/lib/safe-redirect"
 
 // Create proper piano keyboard layout (2 octaves starting from C)
 const createPianoKeys = () => {
@@ -43,27 +45,13 @@ export default function LoginPage() {
   const [showPasswordHelp, setShowPasswordHelp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [pressedKeys, setPressedKeys] = useState<Set<number>>(new Set());
-  const { login, signup, isLoading, isAuthenticated } = useAuth()
+  const { login, isLoading } = useAuth()
   const { toast } = useToast()
-  const router = useRouter()
 
-  const getRedirectPath = () => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search)
-      const redirect = params.get('redirect')
-      if (redirect && /^\/(?![/\\])/.test(redirect)) {
-        return redirect
-      }
-    }
-    return '/'
+  // A full page load, so the server sees the new login and nothing from before it is reused
+  const openNextPage = () => {
+    window.location.assign(safeRedirect(new URLSearchParams(window.location.search).get('redirect')))
   }
-
-  // Redirect if user is already authenticated
-  useEffect(() => {
-    if (isAuthenticated && !isLoading) {
-      router.push(getRedirectPath())
-    }
-  }, [isAuthenticated, isLoading, router])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -82,13 +70,11 @@ export default function LoginPage() {
     const result = await login(email, password)
     
     if (result.success) {
-      toast({
+      toastOnNextPage({
         title: "Login Successful",
         description: "Welcome back to PIANOW!",
       })
-      const target = getRedirectPath()
-      router.push(target)
-      router.refresh()
+      openNextPage()
     } else {
       toast({
         title: "Login Failed",
@@ -281,20 +267,12 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <GoogleSignIn
-              onSignedIn={() => {
-                router.push(getRedirectPath())
-                router.refresh()
-              }}
-            />
+            <GoogleSignIn onSignedIn={openNextPage} />
 
             <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-white/70">
               <p>
-                New here? <Link href="/auth/signup" className="underline font-semibold text-purple-300 hover:text-white">Create an account</Link>
+                New here? <AuthLink to="signup" className="underline font-semibold text-purple-300 hover:text-white">Create an account</AuthLink>
               </p>
-              <Link href="/" className="inline-flex items-center gap-1 text-white/80 hover:text-white underline text-xs font-medium">
-                Continue as Guest →
-              </Link>
             </div>
           </div>
         </div>

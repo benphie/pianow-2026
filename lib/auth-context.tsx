@@ -1,8 +1,10 @@
 'use client'
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useSelectedLayoutSegment } from 'next/navigation'
+import { toast } from '@/hooks/use-toast'
 import { apiClient } from './api-client'
+import { showWaitingToast } from './next-page-toast'
 
 interface User {
   id: string
@@ -18,7 +20,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>
   signup: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>
   googleLogin: (credential: string) => Promise<{ success: boolean; linked?: boolean; error?: string }>
-  logout: () => void
+  logout: () => Promise<void>
   isAuthenticated: boolean
 }
 
@@ -27,7 +29,9 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const router = useRouter()
+  const section = useSelectedLayoutSegment()
+  // The server only shows these to people who are not logged in
+  const isSignedOutPage = section === 'welcome' || section === 'auth'
 
   // Check for existing session on mount
   useEffect(() => {
@@ -38,32 +42,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .filter(key => key.startsWith('pianow_user_password_'))
           .forEach(key => localStorage.removeItem(key))
 
+        // The server has already decided this visitor is signed out, so a login kept in this browser is out of date
+        if (isSignedOutPage) {
+          apiClient.forgetLogin()
+          setUser(null)
+          return
+        }
+
+        showWaitingToast()
+
         const storedUser = localStorage.getItem('pianow_user')
-        const storedToken = localStorage.getItem('pianow_token')
-        
         if (storedUser) {
           try {
             const parsed = JSON.parse(storedUser)
             setUser(parsed)
           } catch (e) {}
         }
-        
-        if (storedUser && storedToken) {
-          // Verify token in background
-          try {
-            const { user: currentUser } = await apiClient.getCurrentUser()
-            if (currentUser) {
-              setUser(currentUser)
-              localStorage.setItem('pianow_user', JSON.stringify(currentUser))
-            }
-          } catch (error: any) {
-            // Only clear storage if explicitly 401 Unauthorized
-            if (error?.status === 401 || error?.message?.includes('401') || error?.message?.includes('Unauthorized')) {
-              localStorage.removeItem('pianow_user')
-              localStorage.removeItem('pianow_token')
-              setUser(null)
-            }
+
+        // Refresh the details in the background
+        try {
+          const { user: currentUser } = await apiClient.getCurrentUser()
+          if (currentUser) {
+            setUser(currentUser)
+            localStorage.setItem('pianow_user', JSON.stringify(currentUser))
           }
+        } catch (error: any) {
+          // Any other failure, such as a lost connection, must not log anyone out
+          if (error?.status === 401) await logout()
         }
       } catch (error) {
         console.error('Error checking auth:', error)
@@ -74,7 +79,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     checkAuth()
 
-    const handleStorageChange = () => {
+    const handleStorageChange = (event: Event) => {
+      // Logged out in another tab
+      if (event instanceof StorageEvent && event.key === 'pianow_user' && event.newValue === null && !isSignedOutPage) {
+        window.location.assign('/')
+        return
+      }
       try {
         const storedUser = localStorage.getItem('pianow_user')
         if (storedUser) {
@@ -92,7 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener('storage', handleStorageChange)
       window.removeEventListener('pianow_auth_change', handleStorageChange)
     }
-  }, [])
+  }, [isSignedOutPage])
 
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
     try {
@@ -148,13 +158,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const logout = () => {
-    apiClient.logout()
-    setUser(null)
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('pianow_auth_change'))
+  const logout = async () => {
+    try {
+      await apiClient.logout()
+    } catch (error) {
+      console.error('Logout error:', error)
+      toast({
+        title: "You're still signed in",
+        description: 'Check your connection, then try signing out again.',
+        variant: 'destructive',
+      })
+      return
     }
-    router.push('/')
+    // A full page load, so no members' page is left in the browser's memory
+    window.location.assign('/')
   }
 
   const value: AuthContextType = {

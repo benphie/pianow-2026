@@ -453,10 +453,6 @@ const Header = () => {
                   <ShoppingBag className="h-4 w-4 mr-2.5 text-purple-600" />
                   Music Store
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleNavigate("/auth/login")} className="cursor-pointer font-medium py-2 text-purple-700 dark:text-purple-300">
-                  <LogIn className="h-4 w-4 mr-2.5 text-purple-600" />
-                  Switch Account / Sign In
-                </DropdownMenuItem>
 
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout} className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/30 cursor-pointer font-semibold py-2">

@@ -43,7 +43,7 @@ async function credential(claims: Record<string, unknown>, options: Options = {}
 async function signIn(claims: Record<string, unknown>, options?: Options) {
   const body = { credential: await credential(claims, options) }
   const res = await googleSignIn(apiRequest('/api/auth/google', { method: 'POST', body }))
-  return { status: res.status, body: await res.json() }
+  return { status: res.status, body: await res.json(), cookie: res.headers.get('set-cookie') }
 }
 
 async function register(email: string) {
@@ -56,6 +56,12 @@ const passwordStatus = async (email: string) =>
   (await login(apiRequest('/api/auth/login', { method: 'POST', body: { email, password } }))).status
 
 describe('signing in with Google', () => {
+  it('sets the login cookie, without which the member would be shown the landing page', async () => {
+    const { body, cookie } = await signIn({ email: gmail() })
+
+    expect(cookie).toContain(`pianow_session=${body.token}`)
+  })
+
   it('creates an account the first time and returns to it after that', async () => {
     const email = gmail()
 

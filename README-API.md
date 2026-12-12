@@ -17,6 +17,12 @@ Most endpoints require authentication using JWT tokens. Include the token in the
 Authorization: Bearer <your-token>
 ```
 
+Logging in or signing up also sets an HttpOnly `pianow_session` cookie holding the same token, and either one is
+accepted. `POST /api/auth/logout` removes the cookie.
+
+`middleware.ts` locks the whole site: without a valid token, every endpoint outside `/api/auth` answers `401`, and
+every page except login and signup leads to the landing page.
+
 ## Endpoints
 
 ### Authentication

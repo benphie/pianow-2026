@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getUserByEmail } from '@/lib/supabase-db'
 import { verifyPassword, generateToken } from '@/lib/auth-utils'
 import { clearLoginAttempts, reserveLoginAttempt } from '@/lib/login-attempts'
+import { setSessionCookie } from '@/lib/session'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,10 +54,7 @@ export async function POST(request: NextRequest) {
     // Return user data (without password)
     const { password: _, ...userWithoutPassword } = user
 
-    return NextResponse.json({
-      user: userWithoutPassword,
-      token,
-    })
+    return setSessionCookie(request, NextResponse.json({ user: userWithoutPassword, token }), token)
   } catch (error: any) {
     console.error('Login error:', error)
     

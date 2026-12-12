@@ -1,69 +1,16 @@
 "use client"
 
-import { useRef, useState } from "react"
-
-interface PianoKey {
-  name: string
-  spokenName: string
-  frequency: number
-}
-
-// One octave up from middle C. The white keys carry their tonic sol-fa names.
-const WHITE_KEYS: (PianoKey & { solfa: string; note: string })[] = [
-  { solfa: "Do", note: "C4", frequency: 261.63 },
-  { solfa: "Re", note: "D4", frequency: 293.66 },
-  { solfa: "Mi", note: "E4", frequency: 329.63 },
-  { solfa: "Fa", note: "F4", frequency: 349.23 },
-  { solfa: "Sol", note: "G4", frequency: 392.0 },
-  { solfa: "La", note: "A4", frequency: 440.0 },
-  { solfa: "Ti", note: "B4", frequency: 493.88 },
-  { solfa: "Do", note: "C5", frequency: 523.25 },
-].map(key => ({ ...key, name: `${key.solfa} (${key.note})`, spokenName: `${key.solfa} (${key.note})` }))
-
-// Each black key sits on the line after white key number `after`
-const BLACK_KEYS: (PianoKey & { after: number })[] = [
-  { after: 0, name: "C♯4", spokenName: "C sharp 4", frequency: 277.18 },
-  { after: 1, name: "D♯4", spokenName: "D sharp 4", frequency: 311.13 },
-  { after: 3, name: "F♯4", spokenName: "F sharp 4", frequency: 369.99 },
-  { after: 4, name: "G♯4", spokenName: "G sharp 4", frequency: 415.3 },
-  { after: 5, name: "A♯4", spokenName: "A sharp 4", frequency: 466.16 },
-]
+import { useState } from "react"
+import { BLACK_KEYS, PianoKey, playNote, WHITE_KEYS } from "@/lib/piano"
 
 const WHITE_KEY_WIDTH = 100 / WHITE_KEYS.length
 
 export function TryTheKeys() {
-  const audio = useRef<AudioContext | null>(null)
   const [pressed, setPressed] = useState<string | null>(null)
   const [lastPlayed, setLastPlayed] = useState<string | null>(null)
 
   function play(key: PianoKey) {
-    const AudioContextClass =
-      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    if (!AudioContextClass) return
-
-    audio.current ??= new AudioContextClass()
-    const context = audio.current
-    if (context.state === "suspended") void context.resume()
-
-    const start = context.currentTime
-    const volume = context.createGain()
-    volume.gain.setValueAtTime(0.0001, start)
-    volume.gain.exponentialRampToValueAtTime(0.3, start + 0.01)
-    volume.gain.exponentialRampToValueAtTime(0.0001, start + 1.6)
-    volume.connect(context.destination)
-
-    // The note plus a quieter octave above gives a soft, piano-like tone
-    for (const [multiple, level] of [[1, 1], [2, 0.25]]) {
-      const tone = context.createOscillator()
-      const toneVolume = context.createGain()
-      tone.type = "triangle"
-      tone.frequency.value = key.frequency * multiple
-      toneVolume.gain.value = level
-      tone.connect(toneVolume).connect(volume)
-      tone.start(start)
-      tone.stop(start + 1.7)
-    }
-
+    playNote(key.frequency)
     setPressed(key.name)
     setLastPlayed(key.name)
     window.setTimeout(() => setPressed(current => (current === key.name ? null : current)), 250)

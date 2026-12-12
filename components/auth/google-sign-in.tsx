@@ -4,6 +4,7 @@ import Script from "next/script"
 import { useEffect, useRef, useState } from "react"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/lib/auth-context"
+import { toastOnNextPage } from "@/lib/next-page-toast"
 
 const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim()
 
@@ -28,7 +29,7 @@ export default function GoogleSignIn({ onSignedIn }: { onSignedIn: () => void })
       return
     }
     if (result.linked) {
-      toast({
+      toastOnNextPage({
         title: "Your account now uses Google",
         description: "To keep it safe, its old password and any other sign-ins have stopped working.",
       })

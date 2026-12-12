@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generateToken } from '@/lib/auth-utils'
 import { verifyGoogleCredential } from '@/lib/google-auth'
+import { setSessionCookie } from '@/lib/session'
 import { createGoogleUser, getUserByEmail, getUserByGoogleId, linkGoogleAccount } from '@/lib/supabase-db'
 import { googleSignInInput, parseBody } from '@/lib/validation'
 
@@ -40,7 +41,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({ user, token: generateToken({ userId: user.id, email: user.email }), linked })
+    const token = generateToken({ userId: user.id, email: user.email })
+    return setSessionCookie(request, NextResponse.json({ user, token, linked }), token)
   } catch (error) {
     console.error('Google sign-in error:', error)
     return NextResponse.json({ error: 'Something went wrong while signing in with Google. Please try again.' }, { status: 500 })
