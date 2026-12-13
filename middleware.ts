@@ -18,6 +18,9 @@ export function middleware(request: NextRequest) {
   // Logging in and signing up have to work for everyone
   if (pathname.startsWith('/api/auth/')) return NextResponse.next()
 
+  // A reset link must open even in a browser that's logged in, perhaps as someone else
+  if (pathname === '/auth/reset-password') return NextResponse.next()
+
   const token = getTokenFromRequest(request.headers)
   const isMember = token !== null && verifyToken(token) !== null
 
