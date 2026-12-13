@@ -77,6 +77,15 @@ const config = resolveSupabaseConfig()
 
 export const isSupabaseConfigured = Boolean(config.url && (config.anonKey || config.serviceKey))
 
+// The live site must never fall back to memory: accounts made there would vanish at the next restart.
+// On Vercel this also stops the build, so the version already live stays up.
+if (process.env.VERCEL_ENV === 'production' && !(config.url && config.serviceKey)) {
+  const missing = [!config.url && 'NEXT_PUBLIC_SUPABASE_URL', !config.serviceKey && 'SUPABASE_SERVICE_ROLE_KEY'].filter(Boolean)
+  throw new Error(
+    `The live site has no database. Add ${missing.join(' and ')} to the Production environment variables in Vercel, then redeploy.`
+  )
+}
+
 if (!isSupabaseConfigured) {
   console.info('ℹ️ Supabase not configured — using reliable high-speed in-memory storage')
 }
