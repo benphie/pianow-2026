@@ -302,6 +302,27 @@ export async function updateUserPassword(userId: string, passwordHash: string): 
   if (!updated) throw new Error('Failed to update password: user not found');
 }
 
+// After a password reset: saves the new password and ends every login made before it
+export async function replacePasswordAndEndSessions(userId: string, passwordHash: string): Promise<void> {
+  // Tokens record whole seconds, so the one issued next must not count as older
+  const sessionsValidFrom = new Date(Math.floor(Date.now() / 1000) * 1000).toISOString();
+
+  if (isSupabaseConfigured) {
+    const { data, error } = await supabase
+      .from('users')
+      .update({ password_hash: passwordHash, sessions_valid_from: sessionsValidFrom })
+      .eq('id', userId)
+      .select('id');
+    if (error) throw new Error(`Failed to reset password: ${error.message}`);
+    if (!data?.length) throw new Error('Failed to reset password: user not found');
+    return;
+  }
+
+  const user = findMockUserById(userId);
+  if (!user) throw new Error('Failed to reset password: user not found');
+  Object.assign(user, { password: passwordHash, sessions_valid_from: sessionsValidFrom });
+}
+
 // No password matches this, so the account opens only with Google
 const NO_PASSWORD = 'google-only';
 
