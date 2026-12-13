@@ -8,10 +8,11 @@ vi.mock('@/lib/email', () => email)
 
 import { POST as forgotPassword } from '@/app/api/auth/forgot-password/route'
 import { POST as resetPassword } from '@/app/api/auth/reset-password/route'
+import { POST as makeResetLink } from '@/app/api/admin/password-reset-link/route'
 import { POST as login } from '@/app/api/auth/login/route'
 import { GET as me } from '@/app/api/auth/me/route'
 import { POST as signup } from '@/app/api/auth/signup/route'
-import { apiRequest, uniqueEmail } from '../helpers'
+import { apiRequest, makeUser, uniqueEmail } from '../helpers'
 
 const oldPassword = 'correct-horse-battery'
 const newPassword = 'a-brand-new-passphrase'
@@ -155,5 +156,52 @@ describe('choosing a new password from the link', () => {
     expect((await short.json()).error).toMatch(/at least 8 characters/)
 
     expect((await reset(token, newPassword)).status).toBe(200)
+  })
+})
+
+describe('an admin making a reset link', () => {
+  const askForLink = (token: string | undefined, address: string) =>
+    makeResetLink(apiRequest('/api/admin/password-reset-link', { method: 'POST', token, body: { email: address } }))
+
+  it('requires a login', async () => {
+    expect((await askForLink(undefined, uniqueEmail())).status).toBe(401)
+  })
+
+  it('is refused to people who are not admins', async () => {
+    const { token } = await makeUser('teacher')
+    const account = await makeAccount()
+
+    expect((await askForLink(token, account.email)).status).toBe(403)
+  })
+
+  it('gives a link that resets the password, and lasts a day', async () => {
+    const { token } = await makeUser('admin')
+    const account = await makeAccount()
+
+    const res = await askForLink(token, account.email.toUpperCase())
+    const { link, expiresAt } = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(new Date(expiresAt).getTime() - Date.now()).toBeGreaterThan(23 * 60 * 60 * 1000)
+    expect(email.sendPasswordResetEmail).not.toHaveBeenCalled()
+    expect((await reset(new URL(link).searchParams.get('token') ?? '', newPassword)).status).toBe(200)
+    expect(await loginStatus(account.email, newPassword)).toBe(200)
+  })
+
+  it('says so when no account uses the email', async () => {
+    const { token } = await makeUser('admin')
+
+    const res = await askForLink(token, uniqueEmail('nobody'))
+
+    expect(res.status).toBe(404)
+    expect((await res.json()).error).toBe('No account uses that email')
+  })
+
+  it('works while email is not set up', async () => {
+    email.isEmailConfigured.mockReturnValue(false)
+    const { token } = await makeUser('admin')
+    const account = await makeAccount()
+
+    expect((await askForLink(token, account.email)).status).toBe(200)
   })
 })

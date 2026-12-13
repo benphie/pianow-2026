@@ -6,7 +6,7 @@ import { supabaseAdmin as supabase, isSupabaseConfigured } from './supabase'
 
 const HOUR_MS = 60 * 60 * 1000
 const EMAILED_LINK_LIFETIME_MS = HOUR_MS
-const ADMIN_LINK_LIFETIME_MS = 24 * HOUR_MS
+export const ADMIN_LINK_LIFETIME_MS = 24 * HOUR_MS
 
 interface ResetRecord {
   userId: string
