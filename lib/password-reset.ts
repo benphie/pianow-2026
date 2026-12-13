@@ -57,20 +57,29 @@ export async function createResetToken(userId: string, byAdmin: boolean): Promis
 
 // How many reset emails the account asked for in the last hour
 export async function countRecentSelfResets(userId: string): Promise<number> {
-  const cutoff = Date.now() - HOUR_MS
+  return countSelfResets(Date.now() - HOUR_MS, userId)
+}
+
+// How many reset emails everyone asked for in the last day
+export async function countSelfResetsToday(): Promise<number> {
+  return countSelfResets(Date.now() - 24 * HOUR_MS)
+}
+
+async function countSelfResets(cutoff: number, userId?: string): Promise<number> {
 
   if (!isSupabaseConfigured) {
     return [...memoryResets.values()].filter(
-      record => record.userId === userId && !record.madeByAdmin && record.createdAt >= cutoff
+      record => (userId === undefined || record.userId === userId) && !record.madeByAdmin && record.createdAt >= cutoff
     ).length
   }
 
-  const { count, error } = await supabase
+  let query = supabase
     .from('password_resets')
     .select('id', { count: 'exact', head: true })
-    .eq('user_id', userId)
     .eq('made_by_admin', false)
     .gte('created_at', new Date(cutoff).toISOString())
+  if (userId !== undefined) query = query.eq('user_id', userId)
+  const { count, error } = await query
   if (error) throw new Error(`Failed to count reset links: ${error.message}`)
   return count ?? 0
 }

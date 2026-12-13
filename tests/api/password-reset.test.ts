@@ -6,6 +6,18 @@ const email = vi.hoisted(() => ({
 }))
 vi.mock('@/lib/email', () => email)
 
+// Work the route leaves for after its answer; tests run it when they choose
+const background = vi.hoisted(() => [] as Array<() => unknown>)
+vi.mock('next/server', async original => ({
+  ...(await original<typeof import('next/server')>()),
+  after: (task: () => unknown) => {
+    background.push(task)
+  },
+}))
+async function finishBackgroundWork() {
+  while (background.length) await background.shift()!()
+}
+
 import { POST as forgotPassword } from '@/app/api/auth/forgot-password/route'
 import { POST as resetPassword } from '@/app/api/auth/reset-password/route'
 import { POST as makeResetLink } from '@/app/api/admin/password-reset-link/route'
@@ -35,7 +47,13 @@ async function makeAccount() {
   return { email: address, token }
 }
 
-const forgot = (address: string) => forgotPassword(apiRequest('/api/auth/forgot-password', { method: 'POST', body: { email: address } }))
+const askForEmail = (address: string) =>
+  forgotPassword(apiRequest('/api/auth/forgot-password', { method: 'POST', body: { email: address } }))
+async function forgot(address: string) {
+  const res = await askForEmail(address)
+  await finishBackgroundWork()
+  return res
+}
 const reset = (token: string, password: string) =>
   resetPassword(apiRequest('/api/auth/reset-password', { method: 'POST', body: { token, password } }))
 const loginStatus = async (address: string, password: string) =>
@@ -104,6 +122,18 @@ describe('asking for a reset email', () => {
 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual(sameAnswer)
+  })
+
+  it('answers before looking up the account, so its timing reveals nothing', async () => {
+    const account = await makeAccount()
+
+    const res = await askForEmail(account.email)
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual(sameAnswer)
+    expect(email.sendPasswordResetEmail).not.toHaveBeenCalled()
+    await finishBackgroundWork()
+    expect(email.sendPasswordResetEmail).toHaveBeenCalledTimes(1)
   })
 
   it('refuses something that is not an email', async () => {

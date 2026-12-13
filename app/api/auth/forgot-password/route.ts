@@ -1,15 +1,18 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { isEmailConfigured, sendPasswordResetEmail } from '@/lib/email'
-import { countRecentSelfResets, createResetToken } from '@/lib/password-reset'
+import { countRecentSelfResets, countSelfResetsToday, createResetToken } from '@/lib/password-reset'
 import { siteUrl } from '@/lib/site-url'
 import { getUserByEmail } from '@/lib/supabase-db'
 import { forgotPasswordInput, parseBody } from '@/lib/validation'
 
 export const dynamic = 'force-dynamic'
 
-const MAX_EMAILS_PER_HOUR = 3
+const MAX_EMAILS_PER_ACCOUNT_PER_HOUR = 3
+// A Gmail account that sends more than about 500 a day is blocked from sending for a day
+const MAX_EMAILS_PER_DAY = 400
 
-// Every request gets this answer, so the form can't be used to find out who has an account
+// Every request gets this answer, straight away, so neither the answer nor how long it takes
+// reveals who has an account. The account is looked up and emailed after the answer is sent.
 const SENT = { message: "If an account uses that email, we've sent a link to reset its password. Check your inbox and spam folder." }
 
 export async function POST(request: NextRequest) {
@@ -23,26 +26,28 @@ export async function POST(request: NextRequest) {
   const parsed = await parseBody(request, forgotPasswordInput)
   if (parsed.response) return parsed.response
 
+  const site = siteUrl(request)
+  after(() => emailResetLink(parsed.data.email, site))
+
+  return NextResponse.json(SENT)
+}
+
+async function emailResetLink(email: string, site: string) {
   try {
-    const user = await getUserByEmail(parsed.data.email)
-    if (!user) return NextResponse.json(SENT)
+    const user = await getUserByEmail(email)
+    if (!user) return
 
     // Stops the form being used to flood someone's inbox
-    if ((await countRecentSelfResets(user.id)) >= MAX_EMAILS_PER_HOUR) return NextResponse.json(SENT)
+    if ((await countRecentSelfResets(user.id)) >= MAX_EMAILS_PER_ACCOUNT_PER_HOUR) return
 
-    const token = await createResetToken(user.id, false)
-    const link = `${siteUrl(request)}/auth/reset-password?token=${token}`
-
-    try {
-      await sendPasswordResetEmail(user.email, user.name, link)
-    } catch (error) {
-      // Saying so would reveal that the account exists; the log shows what to fix
-      console.error('Password reset email could not be sent:', error)
+    if ((await countSelfResetsToday()) >= MAX_EMAILS_PER_DAY) {
+      console.error(`Password reset email not sent: the daily limit of ${MAX_EMAILS_PER_DAY} has been reached`)
+      return
     }
 
-    return NextResponse.json(SENT)
+    const token = await createResetToken(user.id, false)
+    await sendPasswordResetEmail(user.email, user.name, `${site}/auth/reset-password?token=${token}`)
   } catch (error) {
-    console.error('Forgot password error:', error)
-    return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 })
+    console.error('Password reset email could not be sent:', error)
   }
 }
