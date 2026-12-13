@@ -177,9 +177,13 @@ function toUser(row: any): User {
   };
 }
 
+const ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // Throws when the database can't be read, because the site signs out anyone whose account isn't found
 async function getUserRow(id: string): Promise<any> {
   if (!isSupabaseConfigured) return findMockUserById(id);
+  // A login made while the site ran without its database has an ID the database rejects, so that account is not here
+  if (!ACCOUNT_ID.test(id)) return null;
 
   const { data, error } = await supabase.from('users').select('*').eq('id', id).maybeSingle();
   if (error) throw new Error(`Failed to read account: ${error.message}`);

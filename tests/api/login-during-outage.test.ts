@@ -20,7 +20,7 @@ vi.mock('@/lib/supabase', () => {
   return { isSupabaseConfigured: true, supabaseAdmin: { from: () => query } }
 })
 
-const token = generateToken({ userId: 'user-1', email: 'ada@test.dev' })
+const token = generateToken({ userId: '6f1c2b8e-4d3a-4c5b-9e7f-0a1b2c3d4e5f', email: 'ada@test.dev' })
 const status = async () => (await currentUser(apiRequest('/api/auth/me', { token }))).status
 
 beforeEach(() => {
@@ -38,6 +38,14 @@ it('signs out someone whose account no longer exists', async () => {
   db.result = { data: null, error: null }
 
   expect(await status()).toBe(401)
+})
+
+// Logins from before the site had its database carry IDs like "k3j9x2", which the database refuses to look up
+it('signs out a login made before the site had its database', async () => {
+  db.result = { data: null, error: { message: 'invalid input syntax for type uuid: "k3j9x2"' } }
+  const oldToken = generateToken({ userId: 'k3j9x2', email: 'ada@test.dev' })
+
+  expect((await currentUser(apiRequest('/api/auth/me', { token: oldToken }))).status).toBe(401)
 })
 
 it('does not claim the password is wrong when it could not be checked', async () => {
