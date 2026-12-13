@@ -273,6 +273,19 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 CREATE INDEX IF NOT EXISTS idx_login_attempts_email_hash ON login_attempts (email_hash, attempted_at);
 CREATE INDEX IF NOT EXISTS idx_login_attempts_attempted_at ON login_attempts (attempted_at);
 
+-- 11c) Password reset links. Only a hash of each link is kept; a link works once.
+CREATE TABLE IF NOT EXISTS password_resets (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  used_at TIMESTAMPTZ,
+  made_by_admin BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_password_resets_user_id ON password_resets (user_id, created_at);
+
 -- 12) Upgrade databases created from an earlier version of this file
 --     (CREATE TABLE IF NOT EXISTS leaves existing tables as they were)
 ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT;
@@ -354,6 +367,7 @@ ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE practice_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lesson_bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE login_attempts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE password_resets ENABLE ROW LEVEL SECURITY;
 
 -- Remove policies from earlier versions of this file. They relied on Supabase Auth
 -- (auth.uid()), which the app doesn't use, so they never matched a real user.
