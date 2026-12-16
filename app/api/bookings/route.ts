@@ -50,7 +50,10 @@ export async function POST(request: NextRequest) {
     if (startsAt <= Date.now()) return refuse('Choose a time that has not passed yet.', 400)
     if (startsAt > Date.now() + MAX_DAYS_AHEAD * DAY_MS) return refuse(`Choose a date within the next ${MAX_DAYS_AHEAD} days.`, 400)
 
-    const waiting = (await getStudentBookings(user.id)).filter(booking => booking.status === 'pending').length
+    // A request whose time passed without an answer can no longer be cancelled, so it doesn't count
+    const waiting = (await getStudentBookings(user.id)).filter(
+      booking => booking.status === 'pending' && lessonStartsAt(booking.date, booking.time) > Date.now()
+    ).length
     if (waiting >= MAX_WAITING_REQUESTS) {
       return refuse(
         `You have ${MAX_WAITING_REQUESTS} lesson requests waiting for an answer. Wait for a teacher to reply, or cancel one, before asking again.`,

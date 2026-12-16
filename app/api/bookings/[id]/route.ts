@@ -23,7 +23,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     const booking = await getBooking((await params).id)
     const isStudent = booking?.studentId === user.id
-    const isTeacher = booking ? (await getOwnTeacherId(user)) === booking.teacherId : false
+    // A booking keeps no teacher once that teacher is removed, so someone with no teacher profile must not match it
+    const ownTeacherId = booking ? await getOwnTeacherId(user) : null
+    const isTeacher = ownTeacherId !== null && ownTeacherId === booking?.teacherId
     if (!booking || (!isStudent && !isTeacher)) return refuse('Lesson not found', 404)
 
     if (action !== 'cancel' && !isTeacher) return refuse('Only the teacher can do that.', 403)

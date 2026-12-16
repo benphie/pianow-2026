@@ -66,6 +66,24 @@ async function askFor(token: string, teacherId: string, overrides: Record<string
   return (await res.json()).booking
 }
 
+// A lesson saved straight to the store, for times the API would refuse
+const pastLesson = (
+  student: Awaited<ReturnType<typeof makeUser>>,
+  teacher: Awaited<ReturnType<typeof makeTeacher>>
+) => ({
+  studentId: student.user.id,
+  studentName: student.user.name,
+  teacherId: teacher.profile.id,
+  teacherName: teacher.profile.name,
+  lessonType: 'online' as const,
+  date: inDays(-1),
+  time: '10:00',
+  durationMinutes: 60,
+  price: 40_000,
+  contactPhone: '0700 123456',
+  status: 'confirmed' as const,
+})
+
 const act = (id: string, token: string, action: string) =>
   changeBooking(apiRequest(`/api/bookings/${id}`, { method: 'PATCH', token, body: { action } }), routeContext(id))
 
@@ -211,6 +229,18 @@ describe('asking for a lesson', () => {
     )
   })
 
+  it('does not count requests whose time passed without an answer', async () => {
+    const teacher = await bookableTeacher()
+    const student = await makeUser()
+    for (let day = 1; day <= 5; day++) {
+      await createBooking({ ...pastLesson(student, teacher), date: inDays(-day), status: 'pending' })
+    }
+
+    const res = await ask(student.token, lessonRequest(teacher.profile.id))
+
+    expect(res.status).toBe(201)
+  })
+
   it('lists only your own lessons', async () => {
     const teacher = await bookableTeacher()
     const student = await makeUser()
@@ -293,6 +323,21 @@ describe('answering a lesson request', () => {
 
     expect(res.status).toBe(409)
     expect((await res.json()).error).toBe('You already have a lesson at that time.')
+  })
+
+  it('does not let someone without a teacher profile act for a teacher who has left', async () => {
+    const student = await makeUser()
+    const stranger = await makeUser()
+    const orphan = await createBooking({
+      ...pastLesson(student, await bookableTeacher()),
+      teacherId: null as unknown as string,
+      date: inDays(7),
+      status: 'pending',
+    })
+
+    const res = await act(orphan.id, stranger.token, 'accept')
+
+    expect(res.status).toBe(404)
   })
 
   it('refuses to answer a request twice', async () => {
