@@ -286,6 +286,31 @@ CREATE TABLE IF NOT EXISTS password_resets (
 
 CREATE INDEX IF NOT EXISTS idx_password_resets_user_id ON password_resets (user_id, created_at);
 
+-- 11d) Live classes: free classes held on YouTube Live, Google Meet or similar.
+--      Members reserve a seat to see the link.
+CREATE TABLE IF NOT EXISTS live_classes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title TEXT NOT NULL,
+  description TEXT,
+  host_name TEXT NOT NULL,
+  starts_at TIMESTAMPTZ NOT NULL,
+  duration_minutes INTEGER NOT NULL CHECK (duration_minutes BETWEEN 15 AND 240),
+  join_url TEXT NOT NULL,
+  capacity INTEGER CHECK (capacity > 0),
+  cancelled BOOLEAN NOT NULL DEFAULT false,
+  created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_live_classes_starts_at ON live_classes (starts_at);
+
+CREATE TABLE IF NOT EXISTS live_class_seats (
+  class_id UUID NOT NULL REFERENCES live_classes(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (class_id, user_id)
+);
+
 -- 12) Upgrade databases created from an earlier version of this file
 --     (CREATE TABLE IF NOT EXISTS leaves existing tables as they were)
 ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT;
@@ -387,6 +412,8 @@ ALTER TABLE practice_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lesson_bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE login_attempts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE password_resets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE live_classes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE live_class_seats ENABLE ROW LEVEL SECURITY;
 
 -- Remove policies from earlier versions of this file. They relied on Supabase Auth
 -- (auth.uid()), which the app doesn't use, so they never matched a real user.

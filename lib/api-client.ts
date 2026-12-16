@@ -2,6 +2,20 @@
 
 import type { LessonBooking, Teacher, TeacherApplication, UserProfile, UserProfileUpdate } from './types'
 
+// A live class as a member sees it. The join link is only there for people with a seat, and for admins.
+export interface LiveClassView {
+  id: string
+  title: string
+  description?: string
+  hostName: string
+  startsAt: string
+  durationMinutes: number
+  capacity: number | null
+  seatsTaken: number
+  reserved: boolean
+  joinUrl?: string
+}
+
 function getApiBaseUrl(): string {
   // In the browser, always use relative '/api' so requests route directly to the Next.js API endpoints
   if (typeof window !== 'undefined') {
@@ -242,6 +256,28 @@ export class ApiClient {
       method: 'PATCH',
       body: JSON.stringify({ action }),
     })
+  }
+
+  // Live classes
+  async getLiveClasses() {
+    return this.request<{ classes: LiveClassView[] }>('/live-classes')
+  }
+
+  async reserveLiveClassSeat(id: string) {
+    return this.request<{ liveClass: LiveClassView }>(`/live-classes/${encodeURIComponent(id)}/seat`, { method: 'POST' })
+  }
+
+  async giveUpLiveClassSeat(id: string) {
+    return this.request<{ liveClass: LiveClassView }>(`/live-classes/${encodeURIComponent(id)}/seat`, { method: 'DELETE' })
+  }
+
+  // Admins only
+  async scheduleLiveClass(liveClass: Record<string, unknown>) {
+    return this.request<{ liveClass: unknown }>('/live-classes', { method: 'POST', body: JSON.stringify(liveClass) })
+  }
+
+  async cancelLiveClass(id: string) {
+    return this.request<{ cancelled: boolean }>(`/live-classes/${encodeURIComponent(id)}`, { method: 'DELETE' })
   }
 
   // Teachers only
