@@ -1,17 +1,96 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import TeacherPhoto from "@/components/teacher-photo"
+import { formatUgx, LESSON_TYPE_LABELS, LESSON_TYPES } from "@/lib/lesson-pricing"
+import { ratingText } from "@/lib/rating-text"
+import { getRatingSummaries, RatingSummary } from "@/lib/reviews"
 import { getTeachers } from "@/lib/supabase-db"
+import { filterTeachers, searchOptions } from "@/lib/teacher-search"
+import type { Teacher } from "@/lib/types"
 
 export const dynamic = "force-dynamic"
 
 const textLink = "font-semibold text-purple-700 underline-offset-4 hover:underline dark:text-purple-300"
+const field = "h-11 w-full rounded-md border border-input bg-background px-3 text-base"
 
-export default async function TeachersPage() {
-  const teachers = await getTeachers().catch(error => {
-    console.error("Could not load teachers:", error)
-    return null
-  })
+type Search = { area?: string; type?: string; instrument?: string; max?: string }
+
+// Where, how and for how much a teacher gives private lessons, when they have said
+function LessonSummary({ teacher }: { teacher: Teacher }) {
+  const parts = [
+    teacher.area,
+    teacher.lessonTypes.map(type => LESSON_TYPE_LABELS[type]).join(", "),
+    teacher.hourlyRate ? `${formatUgx(teacher.hourlyRate)} an hour` : "",
+  ].filter(Boolean)
+  if (parts.length === 0) return null
+  return <p className="mt-1 text-sm font-medium">{parts.join(" · ")}</p>
+}
+
+function Filters({ teachers, search }: { teachers: Teacher[]; search: Search }) {
+  const { areas, instruments } = searchOptions(teachers)
+  return (
+    <form method="get" action="/teachers" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+      <label className="text-sm font-medium">
+        Area
+        <select name="area" defaultValue={search.area ?? ""} className={`mt-1 ${field}`}>
+          <option value="">Any area</option>
+          {areas.map(area => (
+            <option key={area}>{area}</option>
+          ))}
+        </select>
+      </label>
+      <label className="text-sm font-medium">
+        Lesson type
+        <select name="type" defaultValue={search.type ?? ""} className={`mt-1 ${field}`}>
+          <option value="">Any type</option>
+          {LESSON_TYPES.map(type => (
+            <option key={type} value={type}>
+              {LESSON_TYPE_LABELS[type]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="text-sm font-medium">
+        Instrument
+        <select name="instrument" defaultValue={search.instrument ?? ""} className={`mt-1 ${field}`}>
+          <option value="">Any instrument</option>
+          {instruments.map(instrument => (
+            <option key={instrument}>{instrument}</option>
+          ))}
+        </select>
+      </label>
+      <label className="text-sm font-medium">
+        Most per hour (UGX)
+        <input name="max" type="number" min="0" step="1000" defaultValue={search.max ?? ""} className={`mt-1 ${field}`} />
+      </label>
+      <Button type="submit" className="h-11">
+        Show teachers
+      </Button>
+    </form>
+  )
+}
+
+export default async function TeachersPage({ searchParams }: { searchParams: Promise<Search> }) {
+  const search = await searchParams
+  const [allTeachers, ratings] = await Promise.all([
+    getTeachers().catch(error => {
+      console.error("Could not load teachers:", error)
+      return null
+    }),
+    // Without ratings the list is still useful, so a failure here only hides them
+    getRatingSummaries().catch(error => {
+      console.error("Could not load teacher ratings:", error)
+      return new Map<string, RatingSummary>()
+    }),
+  ])
+  const teachers =
+    allTeachers &&
+    filterTeachers(allTeachers, {
+      area: search.area,
+      lessonType: search.type,
+      instrument: search.instrument,
+      maxRate: search.max ? Number(search.max) : undefined,
+    })
 
   return (
     <div className="container mx-auto px-4 py-12 lg:py-16">
@@ -23,7 +102,18 @@ export default async function TeachersPage() {
         </p>
       )}
 
-      {teachers?.length === 0 && (
+      {allTeachers && allTeachers.length > 0 && <Filters teachers={allTeachers} search={search} />}
+
+      {allTeachers && allTeachers.length > 0 && teachers?.length === 0 && (
+        <p className="mt-10 text-lg">
+          No teachers match those choices.{" "}
+          <Link href="/teachers" className={textLink}>
+            Show all teachers
+          </Link>
+        </p>
+      )}
+
+      {allTeachers?.length === 0 && (
         <div className="mt-10 max-w-2xl border-t-2 border-gold-400 pt-8">
           <h2 className="text-2xl font-semibold sm:text-3xl">No teachers have joined yet</h2>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
@@ -52,6 +142,8 @@ export default async function TeachersPage() {
                   {teacher.specialties.length > 0 && (
                     <p className="mt-1 text-muted-foreground">{teacher.specialties.join(", ")}</p>
                   )}
+                  <LessonSummary teacher={teacher} />
+                  {ratings.get(teacher.id) && <p className="mt-1 text-sm">{ratingText(ratings.get(teacher.id)!)}</p>}
                   <p className="mt-3 line-clamp-3 leading-relaxed">{teacher.bio}</p>
                   <Link href={`/teachers/${teacher.id}`} className={`mt-3 inline-block ${textLink}`}>
                     View profile<span className="sr-only"> of {teacher.name}</span>

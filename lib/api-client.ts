@@ -1,6 +1,20 @@
 // API client helper for making authenticated requests
 
-import type { TeacherApplication, UserProfile, UserProfileUpdate } from './types'
+import type { LessonBooking, Teacher, TeacherApplication, UserProfile, UserProfileUpdate } from './types'
+
+// A live class as a member sees it. The join link is only there for people with a seat, and for admins.
+export interface LiveClassView {
+  id: string
+  title: string
+  description?: string
+  hostName: string
+  startsAt: string
+  durationMinutes: number
+  capacity: number | null
+  seatsTaken: number
+  reserved: boolean
+  joinUrl?: string
+}
 
 function getApiBaseUrl(): string {
   // In the browser, always use relative '/api' so requests route directly to the Next.js API endpoints
@@ -127,6 +141,27 @@ export class ApiClient {
     })
   }
 
+  async forgotPassword(email: string) {
+    return this.request<{ message: string }>('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    })
+  }
+
+  async resetPassword(token: string, password: string) {
+    return this.request<{ success: boolean }>('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token, password }),
+    })
+  }
+
+  async makePasswordResetLink(email: string) {
+    return this.request<{ link: string; expiresAt: string }>('/admin/password-reset-link', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    })
+  }
+
   async getProfile() {
     return this.request<{ profile: UserProfile }>('/auth/profile')
   }
@@ -164,6 +199,60 @@ export class ApiClient {
   // Teachers
   async getTeachers() {
     return this.request<{ teachers: any[] }>('/teachers')
+  }
+
+  // Private lessons
+  async requestLesson(request: Record<string, unknown>) {
+    return this.request<{ booking: LessonBooking }>('/bookings', { method: 'POST', body: JSON.stringify(request) })
+  }
+
+  async getMyLessons() {
+    return this.request<{ bookings: Array<LessonBooking & { reviewed?: boolean }> }>('/bookings')
+  }
+
+  async reviewLesson(id: string, review: { rating: number; comment?: string }) {
+    return this.request<{ review: unknown }>(`/bookings/${encodeURIComponent(id)}/review`, {
+      method: 'POST',
+      body: JSON.stringify(review),
+    })
+  }
+
+  async changeLesson(id: string, action: 'accept' | 'decline' | 'complete' | 'cancel') {
+    return this.request<{ booking: LessonBooking }>(`/bookings/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ action }),
+    })
+  }
+
+  // Live classes
+  async getLiveClasses() {
+    return this.request<{ classes: LiveClassView[] }>('/live-classes')
+  }
+
+  async reserveLiveClassSeat(id: string) {
+    return this.request<{ liveClass: LiveClassView }>(`/live-classes/${encodeURIComponent(id)}/seat`, { method: 'POST' })
+  }
+
+  async giveUpLiveClassSeat(id: string) {
+    return this.request<{ liveClass: LiveClassView }>(`/live-classes/${encodeURIComponent(id)}/seat`, { method: 'DELETE' })
+  }
+
+  // Admins only
+  async scheduleLiveClass(liveClass: Record<string, unknown>) {
+    return this.request<{ liveClass: unknown }>('/live-classes', { method: 'POST', body: JSON.stringify(liveClass) })
+  }
+
+  async cancelLiveClass(id: string) {
+    return this.request<{ cancelled: boolean }>(`/live-classes/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  }
+
+  // Teachers only
+  async getTeaching() {
+    return this.request<{ teacher: Teacher; bookings: Array<LessonBooking & { studentEmail?: string }> }>('/teach')
+  }
+
+  async saveLessonDetails(details: Record<string, unknown>) {
+    return this.request<{ teacher: Teacher }>('/teach', { method: 'PUT', body: JSON.stringify(details) })
   }
 
   // Teacher applications (the server only returns the signed-in user's own)

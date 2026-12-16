@@ -42,7 +42,7 @@ test('no invented teachers are shown before anyone has joined', async ({ page })
   await expect(page.getByText(inventedTeachers)).toHaveCount(0)
 
   await page.goto('/lessons/book')
-  await expect(page.getByText("Booking isn't open yet")).toBeVisible()
+  await expect(page.getByText('Choose a teacher to book a lesson with.')).toBeVisible()
   await expect(page.getByText(inventedTeachers)).toHaveCount(0)
 
   // The old search page now leads to the list
@@ -187,15 +187,6 @@ test('the login page explains when there have been too many failed attempts', as
   await page.locator('button[type="submit"]').click()
 
   await expect(page.getByText('Too many failed login attempts').first()).toBeVisible()
-})
-
-test('someone who forgot their password is told what to do', async ({ page }) => {
-  await page.goto('/auth/login')
-  const forgot = page.getByRole('button', { name: 'Forgot password?' })
-  await waitForHydration(forgot)
-  await forgot.click()
-
-  await expect(page.getByRole('status').getByRole('link', { name: '0769397959' })).toBeVisible()
 })
 
 test('signing in does not send anyone to another website', async ({ page }) => {

@@ -155,6 +155,27 @@ export async function updateUserPassword(userId: string, passwordHash: string): 
   if (!updated) throw new Error('Failed to update password: user not found');
 }
 
+// After a password reset: saves the new password and ends every login made before it
+export async function replacePasswordAndEndSessions(userId: string, passwordHash: string): Promise<void> {
+  // Tokens record whole seconds, so the one issued next must not count as older
+  const sessionsValidFrom = new Date(Math.floor(Date.now() / 1000) * 1000).toISOString();
+
+  if (isSupabaseConfigured) {
+    const { data, error } = await supabase
+      .from('users')
+      .update({ password_hash: passwordHash, sessions_valid_from: sessionsValidFrom })
+      .eq('id', userId)
+      .select('id');
+    if (error) throw new Error(`Failed to reset password: ${error.message}`);
+    if (!data?.length) throw new Error('Failed to reset password: user not found');
+    return;
+  }
+
+  const user = findMockUserById(userId);
+  if (!user) throw new Error('Failed to reset password: user not found');
+  Object.assign(user, { password: passwordHash, sessions_valid_from: sessionsValidFrom });
+}
+
 // No password matches this, so the account opens only with Google
 const NO_PASSWORD = 'google-only';
 
@@ -491,6 +512,11 @@ function toTeacher(row: any): Teacher {
     rating: Number(row.rating),
     totalStudents: row.total_students,
     avatar: row.avatar ?? undefined,
+    area: row.area || undefined,
+    lessonTypes: row.lesson_types || [],
+    hourlyRate: row.hourly_rate ?? undefined,
+    travelFee: row.travel_fee ?? 0,
+    acceptingBookings: row.accepting_bookings ?? false,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -541,12 +567,58 @@ export async function createTeacher(teacherData: Partial<Teacher>): Promise<Teac
     rating: 0,
     totalStudents: 0,
     avatar: teacherData.avatar,
+    lessonTypes: [],
+    travelFee: 0,
+    acceptingBookings: false,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
 
   mockTeachers.set(id, newTeacher);
   return newTeacher;
+}
+
+export interface LessonDetails {
+  area: string
+  lessonTypes: Teacher['lessonTypes']
+  hourlyRate: number | null
+  travelFee: number
+  acceptingBookings: boolean
+}
+
+// What a teacher offers for private lessons
+export async function updateTeacherLessonDetails(teacherId: string, details: LessonDetails): Promise<Teacher> {
+  if (isSupabaseConfigured) {
+    const { data, error } = await supabase
+      .from('teachers')
+      .update({
+        area: details.area || null,
+        lesson_types: details.lessonTypes,
+        hourly_rate: details.hourlyRate,
+        travel_fee: details.travelFee,
+        accepting_bookings: details.acceptingBookings,
+      })
+      .eq('id', teacherId)
+      .select('*')
+      .single();
+
+    if (error) throw new Error(`Failed to save lesson details: ${error.message}`);
+    return toTeacher(data);
+  }
+
+  const teacher = mockTeachers.get(teacherId);
+  if (!teacher) throw new Error('Failed to save lesson details: teacher not found');
+  const updated: Teacher = {
+    ...teacher,
+    area: details.area || undefined,
+    lessonTypes: details.lessonTypes,
+    hourlyRate: details.hourlyRate ?? undefined,
+    travelFee: details.travelFee,
+    acceptingBookings: details.acceptingBookings,
+    updatedAt: new Date().toISOString(),
+  };
+  mockTeachers.set(teacherId, updated);
+  return updated;
 }
 
 // In-memory Teacher Applications fallback

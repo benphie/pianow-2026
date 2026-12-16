@@ -71,6 +71,10 @@ describe('a member', () => {
     expect(response.headers.get('location')).toBe('http://localhost/')
   })
 
+  it('can open a password reset link, which may be for another account', () => {
+    expect(letThrough(visit('/auth/reset-password?token=abc', { cookie: token }))).toBe(true)
+  })
+
   it('is sent home from the landing page address', () => {
     expect(visit('/welcome', { cookie: token }).headers.get('location')).toBe('http://localhost/')
   })

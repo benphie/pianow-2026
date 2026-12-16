@@ -273,6 +273,59 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 CREATE INDEX IF NOT EXISTS idx_login_attempts_email_hash ON login_attempts (email_hash, attempted_at);
 CREATE INDEX IF NOT EXISTS idx_login_attempts_attempted_at ON login_attempts (attempted_at);
 
+-- 11c) Password reset links. Only a hash of each link is kept; a link works once.
+CREATE TABLE IF NOT EXISTS password_resets (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  used_at TIMESTAMPTZ,
+  made_by_admin BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_password_resets_user_id ON password_resets (user_id, created_at);
+
+-- 11d) Live classes: free classes held on YouTube Live, Google Meet or similar.
+--      Members reserve a seat to see the link.
+CREATE TABLE IF NOT EXISTS live_classes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title TEXT NOT NULL,
+  description TEXT,
+  host_name TEXT NOT NULL,
+  starts_at TIMESTAMPTZ NOT NULL,
+  duration_minutes INTEGER NOT NULL CHECK (duration_minutes BETWEEN 15 AND 240),
+  join_url TEXT NOT NULL,
+  capacity INTEGER CHECK (capacity > 0),
+  cancelled BOOLEAN NOT NULL DEFAULT false,
+  created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_live_classes_starts_at ON live_classes (starts_at);
+
+CREATE TABLE IF NOT EXISTS live_class_seats (
+  class_id UUID NOT NULL REFERENCES live_classes(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (class_id, user_id)
+);
+
+-- 11e) Teacher reviews: one per lesson the teacher marked as done
+CREATE TABLE IF NOT EXISTS teacher_reviews (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  booking_id TEXT NOT NULL UNIQUE REFERENCES lesson_bookings(id) ON DELETE CASCADE,
+  teacher_id UUID NOT NULL REFERENCES teachers(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  student_name TEXT NOT NULL,
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_teacher_reviews_teacher_id ON teacher_reviews (teacher_id);
+CREATE INDEX IF NOT EXISTS idx_teacher_reviews_user_id ON teacher_reviews (user_id);
+
 -- 12) Upgrade databases created from an earlier version of this file
 --     (CREATE TABLE IF NOT EXISTS leaves existing tables as they were)
 ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT;
@@ -308,6 +361,25 @@ BEGIN
   END IF;
 END;
 $$;
+
+-- Private lesson booking: what each teacher offers (amounts in whole Uganda shillings)
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS area TEXT;
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS lesson_types TEXT[] NOT NULL DEFAULT '{}';
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS hourly_rate INTEGER CHECK (hourly_rate > 0);
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS travel_fee INTEGER NOT NULL DEFAULT 0 CHECK (travel_fee >= 0);
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS accepting_bookings BOOLEAN NOT NULL DEFAULT false;
+
+-- ...and the details of each request. New requests wait for the teacher, who may decline them.
+ALTER TABLE lesson_bookings ADD COLUMN IF NOT EXISTS student_name TEXT;
+ALTER TABLE lesson_bookings ADD COLUMN IF NOT EXISTS lesson_type TEXT CHECK (lesson_type IN ('home', 'studio', 'online'));
+ALTER TABLE lesson_bookings ADD COLUMN IF NOT EXISTS address TEXT;
+ALTER TABLE lesson_bookings ADD COLUMN IF NOT EXISTS goal TEXT;
+ALTER TABLE lesson_bookings ADD COLUMN IF NOT EXISTS contact_phone TEXT;
+ALTER TABLE lesson_bookings ALTER COLUMN status SET DEFAULT 'pending';
+ALTER TABLE lesson_bookings DROP CONSTRAINT IF EXISTS lesson_bookings_status_check;
+ALTER TABLE lesson_bookings ADD CONSTRAINT lesson_bookings_status_check
+  CHECK (status IN ('pending', 'confirmed', 'declined', 'cancelled', 'completed'));
+CREATE INDEX IF NOT EXISTS idx_lesson_bookings_teacher_id ON lesson_bookings (teacher_id);
 
 -- 13) Single updated_at trigger function (public schema)
 CREATE OR REPLACE FUNCTION public.update_updated_at()
@@ -354,6 +426,10 @@ ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE practice_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lesson_bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE login_attempts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE password_resets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE live_classes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE live_class_seats ENABLE ROW LEVEL SECURITY;
+ALTER TABLE teacher_reviews ENABLE ROW LEVEL SECURITY;
 
 -- Remove policies from earlier versions of this file. They relied on Supabase Auth
 -- (auth.uid()), which the app doesn't use, so they never matched a real user.

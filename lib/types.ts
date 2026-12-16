@@ -54,8 +54,38 @@ export interface Teacher {
   rating: number
   totalStudents: number
   avatar?: string
+  // What the teacher offers for private lessons. Amounts are whole Uganda shillings.
+  area?: string
+  lessonTypes: LessonType[]
+  hourlyRate?: number
+  travelFee: number
+  acceptingBookings: boolean
   createdAt: string
   updatedAt: string
+}
+
+export type LessonType = 'home' | 'studio' | 'online'
+
+export type BookingStatus = 'pending' | 'confirmed' | 'declined' | 'cancelled' | 'completed'
+
+// A private lesson a student asked a teacher for. Date and time are East Africa Time.
+export interface LessonBooking {
+  id: string
+  studentId: string
+  studentName: string
+  teacherId: string
+  teacherName: string
+  lessonType: LessonType
+  date: string
+  time: string
+  durationMinutes: number
+  price: number
+  contactPhone: string
+  address?: string
+  goal?: string
+  notes?: string
+  status: BookingStatus
+  createdAt: string
 }
 
 export interface TeacherApplication {
