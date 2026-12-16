@@ -11,6 +11,9 @@ export type NewBooking = Omit<LessonBooking, 'id' | 'createdAt' | 'status'> & { 
 const globalStore = globalThis as unknown as { __mockBookings?: Map<string, LessonBooking> }
 const memoryBookings = (globalStore.__mockBookings ??= new Map())
 
+// Bookings are keyed by UUID, and the database refuses any other ID instead of finding nothing
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 function toBooking(row: any): LessonBooking {
   return {
     id: row.id,
@@ -37,7 +40,7 @@ const byLessonTime = (a: LessonBooking, b: LessonBooking) =>
   `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`)
 
 export async function createBooking(booking: NewBooking): Promise<LessonBooking> {
-  const id = `booking-${randomUUID()}`
+  const id = randomUUID()
   const status = booking.status ?? 'pending'
 
   if (!isSupabaseConfigured) {
@@ -72,6 +75,7 @@ export async function createBooking(booking: NewBooking): Promise<LessonBooking>
 }
 
 export async function getBooking(id: string): Promise<LessonBooking | null> {
+  if (!UUID.test(id)) return null
   if (!isSupabaseConfigured) return memoryBookings.get(id) ?? null
 
   const { data, error } = await supabase.from('lesson_bookings').select('*').eq('id', id).maybeSingle()
@@ -100,6 +104,7 @@ export async function changeBookingStatus(
   from: BookingStatus[],
   to: BookingStatus
 ): Promise<LessonBooking | null> {
+  if (!UUID.test(id)) return null
   if (!isSupabaseConfigured) {
     const booking = memoryBookings.get(id)
     if (!booking || !from.includes(booking.status)) return null
