@@ -181,7 +181,7 @@ CREATE INDEX IF NOT EXISTS idx_order_items_product_id ON order_items (product_id
 
 -- 8) Teacher Applications Table
 CREATE TABLE IF NOT EXISTS teacher_applications (
-  id TEXT PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID REFERENCES users(id) ON DELETE SET NULL,
   first_name TEXT NOT NULL,
   last_name TEXT NOT NULL,
@@ -211,7 +211,7 @@ CREATE INDEX IF NOT EXISTS idx_teacher_applications_status ON teacher_applicatio
 
 -- 9) In-App Notifications Table
 CREATE TABLE IF NOT EXISTS notifications (
-  id TEXT PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID REFERENCES users(id) ON DELETE CASCADE,
   type TEXT NOT NULL DEFAULT 'system',
   title TEXT NOT NULL,
@@ -226,7 +226,7 @@ CREATE INDEX IF NOT EXISTS idx_notifications_read ON notifications (read);
 
 -- 10) Practice Sessions Table (for Practice Log & Calendar)
 CREATE TABLE IF NOT EXISTS practice_sessions (
-  id TEXT PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID REFERENCES users(id) ON DELETE CASCADE,
   date DATE NOT NULL DEFAULT CURRENT_DATE,
   duration INTEGER NOT NULL CHECK (duration > 0), -- duration in minutes

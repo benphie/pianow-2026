@@ -1,4 +1,5 @@
 // Database utility functions using Supabase with in-memory fallback
+import { randomUUID } from 'crypto';
 import { User, UserProfile, UserProfileUpdate, Lesson, Teacher, Product, Cart, Order, TeacherApplication, PracticeSessionRecord, NotificationRecord } from './types'
 import { supabaseAdmin as supabase, isSupabaseConfigured } from './supabase'
 
@@ -1094,7 +1095,7 @@ function toTeacherApplication(row: any): TeacherApplication {
 // None of these fall back to memory when the database fails: applicants must not be told
 // "submitted", or admins "no applications", when neither is true
 export async function createTeacherApplication(data: Partial<TeacherApplication>): Promise<TeacherApplication> {
-  const id = `app-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+  const id = randomUUID();
   const now = new Date().toISOString();
   
   const application: TeacherApplication = {
