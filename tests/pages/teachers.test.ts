@@ -17,6 +17,9 @@ const ada: Teacher = {
   certifications: [],
   rating: 0,
   totalStudents: 0,
+  lessonTypes: [],
+  travelFee: 0,
+  acceptingBookings: false,
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-01-01T00:00:00Z',
 }

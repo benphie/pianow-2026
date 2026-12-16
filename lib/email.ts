@@ -45,3 +45,19 @@ export async function sendPasswordResetEmail(to: string, name: string, link: str
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`)
 }
+
+// A short message about a lesson, with a link to the page where it can be seen
+export async function sendNoticeEmail(notice: { to: string; subject: string; lines: string[]; link: string }): Promise<void> {
+  const settings = gmailSettings()
+  if (!settings) throw new Error('Email is not set up: GMAIL_USER and GMAIL_APP_PASSWORD are needed')
+
+  const transport = nodemailer.createTransport({ service: 'gmail', auth: settings })
+  await transport.sendMail({
+    from: { name: 'Pianow', address: settings.user },
+    to: notice.to,
+    subject: notice.subject,
+    text: [...notice.lines, '', notice.link].join('\n'),
+    html: `${notice.lines.map(line => `<p>${escapeHtml(line)}</p>`).join('\n')}
+<p><a href="${escapeHtml(notice.link)}">Open Pianow</a></p>`,
+  })
+}
