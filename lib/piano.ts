@@ -50,22 +50,47 @@ export const BLACK_KEYS = [
 
 let sharedContext: AudioContext | null = null
 
-// Browsers only allow sound after a tap or key press, so call this from one
-export function playNote(frequency: number, { delay = 0, length = 1.6, loudness = 0.3 } = {}) {
+// The page's one sound output. Browsers only allow sound after a tap or key press, so first call this from one.
+export function getAudioContext(): AudioContext | null {
   const AudioContextClass =
     window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-  if (!AudioContextClass) return
+  if (!AudioContextClass) return null
 
   sharedContext ??= new AudioContextClass()
-  const context = sharedContext
-  if (context.state === 'suspended') void context.resume()
+  if (sharedContext.state === 'suspended') void sharedContext.resume()
+  return sharedContext
+}
+
+// A short metronome tick at `at` seconds on the audio clock. The first beat of a bar is higher and louder.
+export function playClick(at: number, accent: boolean) {
+  const context = getAudioContext()
+  if (!context) return
+
+  const tone = context.createOscillator()
+  const volume = context.createGain()
+  tone.type = 'square'
+  tone.frequency.value = accent ? 1600 : 1000
+  volume.gain.setValueAtTime(accent ? 0.25 : 0.15, at)
+  volume.gain.exponentialRampToValueAtTime(0.0001, at + 0.05)
+  tone.connect(volume).connect(context.destination)
+  tone.start(at)
+  tone.stop(at + 0.06)
+}
+
+// `output` lets a caller send a run of notes through one volume control, so it can silence them together
+export function playNote(
+  frequency: number,
+  { delay = 0, length = 1.6, loudness = 0.3, output }: { delay?: number; length?: number; loudness?: number; output?: AudioNode } = {}
+) {
+  const context = getAudioContext()
+  if (!context) return
 
   const start = context.currentTime + delay
   const volume = context.createGain()
   volume.gain.setValueAtTime(0.0001, start)
   volume.gain.exponentialRampToValueAtTime(loudness, start + 0.01)
   volume.gain.exponentialRampToValueAtTime(0.0001, start + length)
-  volume.connect(context.destination)
+  volume.connect(output ?? context.destination)
 
   // The note plus a quieter octave above gives a soft, piano-like tone
   for (const [multiple, level] of [[1, 1], [2, 0.25]]) {

@@ -220,6 +220,9 @@ const Header = () => {
             <Link href="/lessons/youtube" className="text-purple-900 dark:text-purple-100 hover:text-purple-600 dark:hover:text-purple-300 font-semibold text-sm transition-colors">
               YouTube Lessons
             </Link>
+            <Link href="/practice" className="text-purple-900 dark:text-purple-100 hover:text-purple-600 dark:hover:text-purple-300 font-semibold text-sm transition-colors">
+              Practice
+            </Link>
             <Link href="/teachers" className="text-purple-900 dark:text-purple-100 hover:text-purple-600 dark:hover:text-purple-300 font-semibold text-sm transition-colors">
               Teachers
             </Link>
@@ -631,6 +634,16 @@ const Header = () => {
                     <span className="flex items-center gap-2">
                       <Play className="h-4 w-4 text-red-500" />
                       YouTube Lessons
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-gray-400" />
+                  </button>
+                  <button
+                    onClick={() => { handleNavigate("/practice"); setMobileMenuOpen(false) }}
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-purple-700 text-left transition-colors"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Clock className="h-4 w-4 text-purple-600" />
+                      Practice
                     </span>
                     <ChevronRight className="h-4 w-4 text-gray-400" />
                   </button>
