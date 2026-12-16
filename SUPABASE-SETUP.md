@@ -50,9 +50,6 @@ This will create all the necessary tables, including:
 - `users` - User accounts
 - `teachers` - Teacher profiles
 - `lessons` - Music lessons
-- `products` - Shop products
-- `carts` - Shopping carts
-- `orders` - Order history
 - `teacher_applications` - "Become a teacher" applications
 - `practice_sessions` - Practice log
 
@@ -88,8 +85,32 @@ It should return one row. After they reload the site, **Teacher applications** a
 
 Row Level Security is on for every table:
 - The app's server uses the service-role key (`SUPABASE_SERVICE_ROLE_KEY`), which bypasses these rules. The server checks who is signed in.
-- The public anon key can only read `products`, `lessons` and `teachers`.
-- Every other table (users, carts, orders, applications, practice logs and the rest) is closed to the anon key.
+- The public anon key can only read `lessons` and `teachers`.
+- Every other table (users, applications, practice logs and the rest) is closed to the anon key.
+
+## Removing the Old Shop Tables
+
+PIANOW no longer has a shop. A database set up before the shop was removed still has its tables: `products`, `carts`, `cart_items`, `orders` and `order_items`. Nothing uses them, but they can hold old orders, so look before deleting.
+
+Only do this once the version without the shop is live. An older version still reads these tables.
+
+1. See what they hold. This only reads:
+
+```sql
+SELECT 'products' AS table_name, count(*) FROM products
+UNION ALL SELECT 'carts', count(*) FROM carts
+UNION ALL SELECT 'cart_items', count(*) FROM cart_items
+UNION ALL SELECT 'orders', count(*) FROM orders
+UNION ALL SELECT 'order_items', count(*) FROM order_items;
+```
+
+2. If you want to keep any orders, export the `orders` table first (Table Editor → `orders` → Export to CSV).
+
+3. Delete the tables. This can't be undone:
+
+```sql
+DROP TABLE IF EXISTS order_items, orders, cart_items, carts, products;
+```
 
 ## Troubleshooting
 
