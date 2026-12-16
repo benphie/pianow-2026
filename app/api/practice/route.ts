@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { isSupabaseConfigured, supabaseAdmin as supabase } from '@/lib/supabase'
 import { requireUser } from '@/lib/api-auth'
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
     const userId = auth.user.id
 
     const newSession = {
-      id: `ps-${Date.now()}`,
+      id: randomUUID(),
       userId,
       date,
       duration,
