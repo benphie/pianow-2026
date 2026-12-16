@@ -1,6 +1,6 @@
 // API client helper for making authenticated requests
 
-import type { TeacherApplication, UserProfile, UserProfileUpdate } from './types'
+import type { LessonBooking, Teacher, TeacherApplication, UserProfile, UserProfileUpdate } from './types'
 
 function getApiBaseUrl(): string {
   // In the browser, always use relative '/api' so requests route directly to the Next.js API endpoints
@@ -226,6 +226,31 @@ export class ApiClient {
   // Teachers
   async getTeachers() {
     return this.request<{ teachers: any[] }>('/teachers')
+  }
+
+  // Private lessons
+  async requestLesson(request: Record<string, unknown>) {
+    return this.request<{ booking: LessonBooking }>('/bookings', { method: 'POST', body: JSON.stringify(request) })
+  }
+
+  async getMyLessons() {
+    return this.request<{ bookings: LessonBooking[] }>('/bookings')
+  }
+
+  async changeLesson(id: string, action: 'accept' | 'decline' | 'complete' | 'cancel') {
+    return this.request<{ booking: LessonBooking }>(`/bookings/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ action }),
+    })
+  }
+
+  // Teachers only
+  async getTeaching() {
+    return this.request<{ teacher: Teacher; bookings: Array<LessonBooking & { studentEmail?: string }> }>('/teach')
+  }
+
+  async saveLessonDetails(details: Record<string, unknown>) {
+    return this.request<{ teacher: Teacher }>('/teach', { method: 'PUT', body: JSON.stringify(details) })
   }
 
   // Teacher applications (the server only returns the signed-in user's own)

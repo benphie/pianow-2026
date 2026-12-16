@@ -42,7 +42,7 @@ test('no invented teachers are shown before anyone has joined', async ({ page })
   await expect(page.getByText(inventedTeachers)).toHaveCount(0)
 
   await page.goto('/lessons/book')
-  await expect(page.getByText("Booking isn't open yet")).toBeVisible()
+  await expect(page.getByText('Choose a teacher to book a lesson with.')).toBeVisible()
   await expect(page.getByText(inventedTeachers)).toHaveCount(0)
 
   // The old search page now leads to the list

@@ -151,3 +151,35 @@ export const practiceSessionInput = z.object({
   notes: text(2000).nullish(),
   rating: z.number().int().min(1).max(5).nullish(),
 })
+
+const lessonType = z.enum(['home', 'studio', 'online'])
+
+export const lessonDetailsInput = z
+  .object({
+    area: text(80),
+    lessonTypes: z.array(lessonType).max(3).transform(types => [...new Set(types)]),
+    hourlyRate: z.number().int().min(1_000).max(10_000_000).nullable(),
+    travelFee: z.number().int().min(0).max(1_000_000),
+    acceptingBookings: z.boolean(),
+  })
+  .refine(details => !details.acceptingBookings || (details.area && details.lessonTypes.length > 0 && details.hourlyRate), {
+    message: 'To take bookings, set your area, at least one lesson type and your hourly rate.',
+  })
+
+export const bookingInput = z
+  .object({
+    teacherId: requiredText(100),
+    lessonType,
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a date.'),
+    time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Choose a time.'),
+    durationMinutes: z.union([z.literal(30), z.literal(45), z.literal(60), z.literal(90)]),
+    address: text(300).optional(),
+    contactPhone: z.string().trim().regex(/^\+?[\d\s-]{7,20}$/, 'Enter a phone number the teacher can call.'),
+    goal: text(200).optional(),
+    notes: text(1000).optional(),
+  })
+  .refine(booking => booking.lessonType !== 'home' || booking.address, {
+    message: 'Enter the address where the lesson will be.',
+  })
+
+export const bookingAction = z.object({ action: z.enum(['accept', 'decline', 'complete', 'cancel']) })

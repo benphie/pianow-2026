@@ -322,6 +322,25 @@ BEGIN
 END;
 $$;
 
+-- Private lesson booking: what each teacher offers (amounts in whole Uganda shillings)
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS area TEXT;
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS lesson_types TEXT[] NOT NULL DEFAULT '{}';
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS hourly_rate INTEGER CHECK (hourly_rate > 0);
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS travel_fee INTEGER NOT NULL DEFAULT 0 CHECK (travel_fee >= 0);
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS accepting_bookings BOOLEAN NOT NULL DEFAULT false;
+
+-- ...and the details of each request. New requests wait for the teacher, who may decline them.
+ALTER TABLE lesson_bookings ADD COLUMN IF NOT EXISTS student_name TEXT;
+ALTER TABLE lesson_bookings ADD COLUMN IF NOT EXISTS lesson_type TEXT CHECK (lesson_type IN ('home', 'studio', 'online'));
+ALTER TABLE lesson_bookings ADD COLUMN IF NOT EXISTS address TEXT;
+ALTER TABLE lesson_bookings ADD COLUMN IF NOT EXISTS goal TEXT;
+ALTER TABLE lesson_bookings ADD COLUMN IF NOT EXISTS contact_phone TEXT;
+ALTER TABLE lesson_bookings ALTER COLUMN status SET DEFAULT 'pending';
+ALTER TABLE lesson_bookings DROP CONSTRAINT IF EXISTS lesson_bookings_status_check;
+ALTER TABLE lesson_bookings ADD CONSTRAINT lesson_bookings_status_check
+  CHECK (status IN ('pending', 'confirmed', 'declined', 'cancelled', 'completed'));
+CREATE INDEX IF NOT EXISTS idx_lesson_bookings_teacher_id ON lesson_bookings (teacher_id);
+
 -- 13) Single updated_at trigger function (public schema)
 CREATE OR REPLACE FUNCTION public.update_updated_at()
 RETURNS trigger
