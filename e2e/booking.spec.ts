@@ -154,3 +154,32 @@ test('a student rates a lesson the teacher marked as done', async ({ page }) => 
   await expect(page.getByText('Thanks for your review.')).toBeVisible()
   expect(sent).toEqual({ rating: 4, comment: 'Clear and patient.' })
 })
+
+test('a teacher sees their rating and newest reviews on the Teaching page', async ({ page }) => {
+  await signUpAsAnyone(page)
+  const reviews = [
+    { id: 'r1', bookingId: 'b1', teacherId: joseph.id, studentId: 'u1', studentName: 'Sarah', rating: 5, comment: 'Patient and clear.', createdAt: '2026-12-01T10:00:00Z' },
+    { id: 'r2', bookingId: 'b2', teacherId: joseph.id, studentId: 'u2', studentName: 'Peter', rating: 4, createdAt: '2026-11-01T10:00:00Z' },
+  ]
+  await page.route('**/api/teach', route =>
+    route.fulfill({ json: { teacher: joseph, bookings: [], rating: { average: 4.5, count: 2 }, reviews } })
+  )
+
+  await page.goto('/teach')
+
+  const section = page.locator('section', { has: page.getByRole('heading', { name: 'Your reviews' }) })
+  await expect(section.getByRole('img', { name: 'Rated 4.5 out of 5 from 2 reviews' })).toBeVisible()
+  await expect(section.getByText('4.5 · 2 reviews')).toBeVisible()
+  await expect(section.getByRole('img', { name: '5 out of 5 stars' })).toBeVisible()
+  await expect(section.getByText('Patient and clear.')).toBeVisible()
+  await expect(section.getByRole('link', { name: 'See your public profile' })).toHaveAttribute('href', `/teachers/${joseph.id}`)
+})
+
+test('a teacher with no reviews yet is told how they come in', async ({ page }) => {
+  await signUpAsAnyone(page)
+  await page.route('**/api/teach', route => route.fulfill({ json: { teacher: joseph, bookings: [], rating: null, reviews: [] } }))
+
+  await page.goto('/teach')
+
+  await expect(page.getByText('No reviews yet. Students can review a lesson once you mark it as done.')).toBeVisible()
+})

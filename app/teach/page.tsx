@@ -3,12 +3,15 @@
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { BookingCard } from "@/components/lessons/booking-card"
+import { RatingSummaryLine, StarRating } from "@/components/star-rating"
 import { Button } from "@/components/ui/button"
 import { apiClient } from "@/lib/api-client"
 import { formatUgx, LESSON_TYPE_LABELS, LESSON_TYPES, lessonStartsAt, todayInUganda } from "@/lib/lesson-pricing"
+import type { TeacherReview } from "@/lib/reviews"
 import type { LessonBooking, LessonType, Teacher } from "@/lib/types"
 
 type Booking = LessonBooking & { studentEmail?: string }
+type TeachingData = Awaited<ReturnType<typeof apiClient.getTeaching>>
 type Action = "accept" | "decline" | "complete" | "cancel"
 
 const field = "mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-base"
@@ -96,6 +99,7 @@ function LessonDetailsForm({ teacher, onSaved }: { teacher: Teacher; onSaved: (t
 
 export default function TeachPage() {
   const [teacher, setTeacher] = useState<Teacher | null>(null)
+  const [reviews, setReviews] = useState<{ rating: TeachingData["rating"]; list: TeacherReview[] } | null>(null)
   const [bookings, setBookings] = useState<Booking[]>([])
   const [notTeacher, setNotTeacher] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
@@ -107,6 +111,8 @@ export default function TeachPage() {
       .then(data => {
         setTeacher(data.teacher)
         setBookings(data.bookings)
+        // Left out when reviews couldn't be read
+        if (data.reviews) setReviews({ rating: data.rating ?? null, list: data.reviews })
       })
       .catch(error => {
         if ((error as { status?: number }).status === 403) setNotTeacher(true)
@@ -192,6 +198,8 @@ export default function TeachPage() {
             {formatUgx(earnedThisMonth)}. Students pay you directly.
           </p>
 
+          {reviews && <YourReviews teacherId={teacher.id} rating={reviews.rating} reviews={reviews.list} />}
+
           <section className="mt-10">
             <h2 className="text-2xl font-semibold">Lesson details</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">Students see these on your profile and can book you while you take requests.</p>
@@ -205,6 +213,35 @@ export default function TeachPage() {
         </>
       )}
     </Page>
+  )
+}
+
+function YourReviews({ teacherId, rating, reviews }: { teacherId: string; rating: TeachingData["rating"]; reviews: TeacherReview[] }) {
+  return (
+    <section className="mt-10 max-w-3xl">
+      <h2 className="text-2xl font-semibold">Your reviews</h2>
+      {!rating ? (
+        <p className="mt-3 text-muted-foreground">No reviews yet. Students can review a lesson once you mark it as done.</p>
+      ) : (
+        <>
+          <RatingSummaryLine summary={rating} className="mt-3 text-lg" starClassName="h-6 w-6" />
+          <ul className="mt-4 space-y-4">
+            {reviews.map(review => (
+              <li key={review.id}>
+                <p className="flex flex-wrap items-center gap-x-3 font-semibold">
+                  {review.studentName}
+                  <StarRating rating={review.rating} className="h-4 w-4" />
+                </p>
+                {review.comment && <p className="mt-1 whitespace-pre-line leading-relaxed">{review.comment}</p>}
+              </li>
+            ))}
+          </ul>
+          <Link href={`/teachers/${teacherId}`} className="mt-4 inline-block font-semibold text-purple-700 underline-offset-4 hover:underline dark:text-purple-300">
+            See your public profile
+          </Link>
+        </>
+      )}
+    </section>
   )
 }
 

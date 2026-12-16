@@ -3,7 +3,8 @@ import { notFound } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import TeacherPhoto from "@/components/teacher-photo"
 import { formatUgx, LESSON_TYPE_LABELS } from "@/lib/lesson-pricing"
-import { ratingText } from "@/lib/rating-text"
+import { StarRating, RatingSummaryLine } from "@/components/star-rating"
+import { summarizeRatings } from "@/lib/rating-text"
 import { getTeacherReviews } from "@/lib/reviews"
 import { getTeachers } from "@/lib/supabase-db"
 
@@ -34,9 +35,7 @@ export default async function TeacherProfilePage({ params }: { params: Promise<{
     console.error("Could not load reviews:", error)
     return []
   })
-  const summary = reviews.length
-    ? { average: Math.round((reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length) * 10) / 10, count: reviews.length }
-    : null
+  const summary = summarizeRatings(reviews.map(review => review.rating))
 
   return (
     <div className="container mx-auto px-4 py-12 lg:py-16">
@@ -51,7 +50,7 @@ export default async function TeacherProfilePage({ params }: { params: Promise<{
         <TeacherPhoto name={teacher.name} avatar={teacher.avatar} className="h-32 w-32 text-4xl" />
         <div>
           <h1 className="text-4xl font-semibold sm:text-5xl">{teacher.name}</h1>
-          {summary && <p className="mt-2 text-lg">{ratingText(summary)}</p>}
+          {summary && <RatingSummaryLine summary={summary} className="mt-3 text-lg" starClassName="h-6 w-6" />}
         </div>
       </div>
 
@@ -87,8 +86,9 @@ export default async function TeacherProfilePage({ params }: { params: Promise<{
           <ul className="mt-4 space-y-5">
             {reviews.map(review => (
               <li key={review.id}>
-                <p className="font-semibold">
-                  {review.studentName} · {review.rating} out of 5
+                <p className="flex flex-wrap items-center gap-x-3 font-semibold">
+                  {review.studentName}
+                  <StarRating rating={review.rating} className="h-4 w-4" />
                 </p>
                 {review.comment && <p className="mt-1 whitespace-pre-line leading-relaxed">{review.comment}</p>}
               </li>

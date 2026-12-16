@@ -2,7 +2,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import TeacherPhoto from "@/components/teacher-photo"
 import { formatUgx, LESSON_TYPE_LABELS, LESSON_TYPES } from "@/lib/lesson-pricing"
-import { ratingText } from "@/lib/rating-text"
+import { RatingSummaryLine } from "@/components/star-rating"
 import { getRatingSummaries, RatingSummary } from "@/lib/reviews"
 import { getTeachers } from "@/lib/supabase-db"
 import { filterTeachers, searchOptions } from "@/lib/teacher-search"
@@ -143,7 +143,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
                     <p className="mt-1 text-muted-foreground">{teacher.specialties.join(", ")}</p>
                   )}
                   <LessonSummary teacher={teacher} />
-                  {ratings.get(teacher.id) && <p className="mt-1 text-sm">{ratingText(ratings.get(teacher.id)!)}</p>}
+                  {ratings.get(teacher.id) && <RatingSummaryLine summary={ratings.get(teacher.id)!} className="mt-1 text-sm" starClassName="h-4 w-4" />}
                   <p className="mt-3 line-clamp-3 leading-relaxed">{teacher.bio}</p>
                   <Link href={`/teachers/${teacher.id}`} className={`mt-3 inline-block ${textLink}`}>
                     View profile<span className="sr-only"> of {teacher.name}</span>

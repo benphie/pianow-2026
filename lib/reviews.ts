@@ -1,5 +1,6 @@
 // Students rate a teacher once for each lesson the teacher marked as done
 
+import { summarizeRatings } from './rating-text'
 import { supabaseAdmin as supabase, isSupabaseConfigured } from './supabase'
 
 export interface TeacherReview {
@@ -89,12 +90,9 @@ export async function getReviewedBookingIds(studentId: string): Promise<Set<stri
 
 // Each teacher's average rating, to one decimal place, and how many reviews it comes from
 export async function getRatingSummaries(): Promise<Map<string, RatingSummary>> {
-  const totals = new Map<string, { sum: number; count: number }>()
+  const ratings = new Map<string, number[]>()
   for (const review of await readReviews()) {
-    const total = totals.get(review.teacherId) ?? { sum: 0, count: 0 }
-    totals.set(review.teacherId, { sum: total.sum + review.rating, count: total.count + 1 })
+    ratings.set(review.teacherId, [...(ratings.get(review.teacherId) ?? []), review.rating])
   }
-  return new Map(
-    [...totals].map(([teacherId, { sum, count }]) => [teacherId, { average: Math.round((sum / count) * 10) / 10, count }])
-  )
+  return new Map([...ratings].map(([teacherId, list]) => [teacherId, summarizeRatings(list)!]))
 }

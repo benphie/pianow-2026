@@ -1,6 +1,7 @@
 // API client helper for making authenticated requests
 
 import type { LessonBooking, Teacher, TeacherApplication, UserProfile, UserProfileUpdate } from './types'
+import type { TeacherReview } from './reviews'
 
 // A live class as a member sees it. The join link is only there for people with a seat, and for admins.
 export interface LiveClassView {
@@ -289,7 +290,12 @@ export class ApiClient {
 
   // Teachers only
   async getTeaching() {
-    return this.request<{ teacher: Teacher; bookings: Array<LessonBooking & { studentEmail?: string }> }>('/teach')
+    return this.request<{
+      teacher: Teacher
+      bookings: Array<LessonBooking & { studentEmail?: string }>
+      rating?: { average: number; count: number } | null
+      reviews?: TeacherReview[]
+    }>('/teach')
   }
 
   async saveLessonDetails(details: Record<string, unknown>) {
