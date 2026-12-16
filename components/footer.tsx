@@ -40,22 +40,22 @@ export default function Footer() {
             <h3 className="font-semibold text-purple-900">Learn</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/lessons" className="text-muted-foreground hover:text-purple-700 transition-colors">
+                <Link href="/lessons" className="inline-block py-1.5 sm:py-0 text-muted-foreground hover:text-purple-700 transition-colors">
                   Video Lessons
                 </Link>
               </li>
               <li>
-                <Link href="/lessons/youtube" className="text-muted-foreground hover:text-purple-700 transition-colors">
+                <Link href="/lessons/youtube" className="inline-block py-1.5 sm:py-0 text-muted-foreground hover:text-purple-700 transition-colors">
                   YouTube Lessons
                 </Link>
               </li>
               <li>
-                <Link href="/lessons/tracker" className="text-muted-foreground hover:text-purple-700 transition-colors">
+                <Link href="/lessons/tracker" className="inline-block py-1.5 sm:py-0 text-muted-foreground hover:text-purple-700 transition-colors">
                   Progress Tracker
                 </Link>
               </li>
               <li>
-                <Link href="/teachers" className="text-muted-foreground hover:text-purple-700 transition-colors">
+                <Link href="/teachers" className="inline-block py-1.5 sm:py-0 text-muted-foreground hover:text-purple-700 transition-colors">
                   Find Teachers
                 </Link>
               </li>
@@ -67,27 +67,27 @@ export default function Footer() {
             <h3 className="font-semibold text-purple-900">Shop</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/shop" className="text-muted-foreground hover:text-purple-700 transition-colors">
+                <Link href="/shop" className="inline-block py-1.5 sm:py-0 text-muted-foreground hover:text-purple-700 transition-colors">
                   All Products
                 </Link>
               </li>
               <li>
-                <Link href="/shop/pianos" className="text-muted-foreground hover:text-purple-700 transition-colors">
+                <Link href="/shop/pianos" className="inline-block py-1.5 sm:py-0 text-muted-foreground hover:text-purple-700 transition-colors">
                   Pianos
                 </Link>
               </li>
               <li>
-                <Link href="/shop/guitars" className="text-muted-foreground hover:text-purple-700 transition-colors">
+                <Link href="/shop/guitars" className="inline-block py-1.5 sm:py-0 text-muted-foreground hover:text-purple-700 transition-colors">
                   Guitars
                 </Link>
               </li>
               <li>
-                <Link href="/shop/drums" className="text-muted-foreground hover:text-purple-700 transition-colors">
+                <Link href="/shop/drums" className="inline-block py-1.5 sm:py-0 text-muted-foreground hover:text-purple-700 transition-colors">
                   Drums
                 </Link>
               </li>
               <li>
-                <Link href="/shop/audio" className="text-muted-foreground hover:text-purple-700 transition-colors">
+                <Link href="/shop/audio" className="inline-block py-1.5 sm:py-0 text-muted-foreground hover:text-purple-700 transition-colors">
                   Audio Equipment
                 </Link>
               </li>
@@ -123,12 +123,12 @@ export default function Footer() {
                 {isContactExpanded && (
                   <ul className="mt-2 ml-4 space-y-1">
                     <li>
-                      <a href="tel:0769397959" className="text-muted-foreground hover:text-purple-700 transition-colors block text-sm">
+                      <a href="tel:0769397959" className="text-muted-foreground hover:text-purple-700 transition-colors block py-1.5 sm:py-0 text-sm">
                         0769397959
                       </a>
                     </li>
                     <li>
-                        <a href="tel:0781609660" className="text-muted-foreground hover:text-purple-700 transition-colors block text-sm">
+                        <a href="tel:0781609660" className="text-muted-foreground hover:text-purple-700 transition-colors block py-1.5 sm:py-0 text-sm">
                           0781609660
                         </a>
                     </li>
@@ -136,12 +136,12 @@ export default function Footer() {
                 )}
               </li>
               <li>
-                <Link href="/careers" className="text-muted-foreground hover:text-purple-700 transition-colors">
+                <Link href="/careers" className="inline-block py-1.5 sm:py-0 text-muted-foreground hover:text-purple-700 transition-colors">
                   Music Careers
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className="text-muted-foreground hover:text-purple-700 transition-colors">
+                <Link href="/blog" className="inline-block py-1.5 sm:py-0 text-muted-foreground hover:text-purple-700 transition-colors">
                   Blog & Musician Journal
                 </Link>
               </li>
@@ -152,13 +152,13 @@ export default function Footer() {
         <div className="border-t mt-8 pt-8 flex flex-col md:flex-row items-center justify-between">
           <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} PIANOW. All rights reserved.</p>
           <div className="flex items-center space-x-4 mt-4 md:mt-0">
-            <Link href="/terms" className="text-sm text-muted-foreground hover:text-purple-700 transition-colors">
+            <Link href="/terms" className="inline-block py-1.5 sm:py-0 text-sm text-muted-foreground hover:text-purple-700 transition-colors">
               Terms
             </Link>
-            <Link href="/privacy" className="text-sm text-muted-foreground hover:text-purple-700 transition-colors">
+            <Link href="/privacy" className="inline-block py-1.5 sm:py-0 text-sm text-muted-foreground hover:text-purple-700 transition-colors">
               Privacy
             </Link>
-            <Link href="/cookies" className="text-sm text-muted-foreground hover:text-purple-700 transition-colors">
+            <Link href="/cookies" className="inline-block py-1.5 sm:py-0 text-sm text-muted-foreground hover:text-purple-700 transition-colors">
               Cookies
             </Link>
           </div>

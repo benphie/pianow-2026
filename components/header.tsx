@@ -401,7 +401,7 @@ const Header = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full border-purple-300 bg-white/95 dark:bg-gray-800 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-purple-950 dark:text-purple-100 shadow-xs transition-all flex-shrink-0"
+                  className="flex items-center gap-2 p-1 sm:pl-2 sm:pr-3 sm:py-1.5 rounded-full border-purple-300 bg-white/95 dark:bg-gray-800 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-purple-950 dark:text-purple-100 shadow-xs transition-all flex-shrink-0"
                   aria-label="User Profile menu"
                   id="header-profile-button"
                 >
@@ -418,7 +418,7 @@ const Header = () => {
                     ) : null}
                     <span>{(user.name || user.email || "P").charAt(0).toUpperCase()}</span>
                   </div>
-                  <div className="flex flex-col items-start text-left leading-none">
+                  <div className="hidden sm:flex flex-col items-start text-left leading-none">
                     <span className="font-bold text-xs max-w-[70px] sm:max-w-[100px] truncate text-purple-950 dark:text-white">
                       {user.name?.split(' ')[0] || "Profile"}
                     </span>
