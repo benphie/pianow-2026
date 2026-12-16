@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation"
 import { 
   Search, Bell, ShoppingCart, Sun, Moon, User, LogOut, BookOpen, 
   ShoppingBag, Users, Play, CheckCircle, Gift, MessageSquare, Clock, 
-  GraduationCap, Check, LogIn, Menu, Radio, FileText, Briefcase, ChevronRight 
+  GraduationCap, Check, LogIn, Menu, Radio, FileText, Briefcase, ChevronRight,
+  CalendarDays,
+  Presentation,
 } from "lucide-react"
 import Image from "next/image"
 import { getStoredNotifications, markNotificationAsRead, markAllNotificationsAsRead, NotificationItem } from "@/lib/notifications"
@@ -443,6 +445,16 @@ const Header = () => {
                   <BookOpen className="h-4 w-4 mr-2.5 text-purple-600" />
                   Learning Progress Tracker
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleNavigate("/account/lessons")} className="cursor-pointer font-medium py-2">
+                  <CalendarDays className="h-4 w-4 mr-2.5 text-purple-600" />
+                  My lessons
+                </DropdownMenuItem>
+                {user?.role === "teacher" && (
+                  <DropdownMenuItem onClick={() => handleNavigate("/teach")} className="cursor-pointer font-medium py-2">
+                    <Presentation className="h-4 w-4 mr-2.5 text-purple-600" />
+                    Teaching
+                  </DropdownMenuItem>
+                )}
                 {user?.role === "admin" && (
                   <DropdownMenuItem onClick={() => handleNavigate("/admin/applications")} className="cursor-pointer font-medium py-2">
                     <GraduationCap className="h-4 w-4 mr-2.5 text-purple-600" />

@@ -24,7 +24,20 @@ const ada: Teacher = {
   updatedAt: '2026-01-01T00:00:00Z',
 }
 
-const listPage = async () => renderToStaticMarkup(await TeachersPage())
+const listPage = async (search: Record<string, string> = {}) =>
+  renderToStaticMarkup(await TeachersPage({ searchParams: Promise.resolve(search) }))
+
+const booked: Teacher = {
+  ...ada,
+  id: 'teacher-joseph',
+  name: 'Joseph Okello',
+  specialties: ['Piano'],
+  area: 'Ntinda',
+  lessonTypes: ['home', 'online'],
+  hourlyRate: 40_000,
+  travelFee: 10_000,
+  acceptingBookings: true,
+}
 const profilePage = async (id: string) =>
   renderToStaticMarkup(await TeacherProfilePage({ params: Promise.resolve({ id }) }))
 
@@ -64,7 +77,55 @@ describe('the teachers page', () => {
   })
 })
 
+describe('finding a teacher on the teachers page', () => {
+  it('shows where a teacher teaches, how and for how much', async () => {
+    vi.mocked(getTeachers).mockResolvedValue([booked])
+
+    const html = await listPage()
+
+    expect(html).toContain('Ntinda')
+    expect(html).toContain('UGX 40,000 an hour')
+    expect(html).toContain("At the student&#x27;s home, Online video call")
+  })
+
+  it('shows only the teachers that match the chosen filters', async () => {
+    vi.mocked(getTeachers).mockResolvedValue([ada, booked])
+
+    const html = await listPage({ area: 'Ntinda', type: 'online', max: '50000' })
+
+    expect(html).toContain('Joseph Okello')
+    expect(html).not.toContain('Ada Obi')
+  })
+
+  it('says so when no teacher matches, with a way to clear the filters', async () => {
+    vi.mocked(getTeachers).mockResolvedValue([ada, booked])
+
+    const html = await listPage({ area: 'Gulu' })
+
+    expect(html).toContain('No teachers match')
+    expect(html).toContain('href="/teachers"')
+  })
+})
+
 describe('a teacher profile', () => {
+  it('offers a lesson booking when the teacher is taking bookings', async () => {
+    vi.mocked(getTeachers).mockResolvedValue([booked])
+
+    const html = await profilePage('teacher-joseph')
+
+    expect(html).toContain('href="/lessons/book?teacher=teacher-joseph"')
+    expect(html).toContain('UGX 40,000 an hour')
+    expect(html).toContain('Travel fee for lessons at home: UGX 10,000')
+  })
+
+  it('offers no booking when the teacher is not taking bookings', async () => {
+    vi.mocked(getTeachers).mockResolvedValue([ada])
+
+    const html = await profilePage('teacher-ada')
+
+    expect(html).not.toContain('/lessons/book')
+  })
+
   it('shows the details of the teacher in the address', async () => {
     const other = { ...ada, id: 'teacher-other', name: 'Someone Else' }
     vi.mocked(getTeachers).mockResolvedValue([other, ada])

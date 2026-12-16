@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { Button } from "@/components/ui/button"
 import TeacherPhoto from "@/components/teacher-photo"
+import { formatUgx, LESSON_TYPE_LABELS } from "@/lib/lesson-pricing"
 import { getTeachers } from "@/lib/supabase-db"
 
 export const dynamic = "force-dynamic"
@@ -40,6 +42,24 @@ export default async function TeacherProfilePage({ params }: { params: Promise<{
       </div>
 
       <p className="mt-8 max-w-2xl whitespace-pre-line text-lg leading-relaxed">{teacher.bio}</p>
+
+      {teacher.acceptingBookings && teacher.hourlyRate && (
+        <section className="mt-10 max-w-2xl rounded-lg border border-border p-6">
+          <h2 className="text-2xl font-semibold">Private lessons</h2>
+          <ul className="mt-3 space-y-1 leading-relaxed">
+            {teacher.area && <li>Area: {teacher.area}</li>}
+            <li>{teacher.lessonTypes.map(type => LESSON_TYPE_LABELS[type]).join(", ")}</li>
+            <li>{formatUgx(teacher.hourlyRate)} an hour</li>
+            {teacher.lessonTypes.includes("home") && teacher.travelFee > 0 && (
+              <li>Travel fee for lessons at home: {formatUgx(teacher.travelFee)}</li>
+            )}
+          </ul>
+          <p className="mt-3 text-sm text-muted-foreground">You pay the teacher directly after they accept your request.</p>
+          <Button asChild size="lg" className="mt-5 h-12 px-6 text-base">
+            <Link href={`/lessons/book?teacher=${encodeURIComponent(teacher.id)}`}>Book a lesson</Link>
+          </Button>
+        </section>
+      )}
 
       <div className="mt-12 grid gap-10 md:grid-cols-3">
         <Details title="Teaches" items={teacher.specialties} />
