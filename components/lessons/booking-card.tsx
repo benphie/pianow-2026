@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { Children, type ReactNode } from "react"
 import { formatLessonDate, formatUgx, LESSON_TYPE_LABELS, lessonStartsAt } from "@/lib/lesson-pricing"
 import type { BookingStatus, LessonBooking } from "@/lib/types"
 
@@ -51,7 +51,7 @@ export function BookingCard({ booking, title, details = [], children }: {
           ))}
         </ul>
       )}
-      {children && <div className="mt-4 flex flex-wrap gap-3">{children}</div>}
+      {Children.toArray(children).length > 0 && <div className="mt-4 flex flex-wrap gap-3">{children}</div>}
     </li>
   )
 }

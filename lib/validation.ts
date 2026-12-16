@@ -206,3 +206,8 @@ export const liveClassInput = z
   .refine(liveClass => isSecureLink(liveClass.joinUrl), {
     message: 'Enter the https:// link people use to join, such as a YouTube Live or Google Meet link.',
   })
+
+export const reviewInput = z.object({
+  rating: z.number().int().min(1).max(5),
+  comment: text(1000).optional(),
+})
