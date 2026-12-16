@@ -2,10 +2,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import TeacherProfilePage from '@/app/teachers/[id]/page'
 import TeachersPage from '@/app/teachers/page'
+import { getRatingSummaries, getTeacherReviews } from '@/lib/reviews'
 import { getTeachers } from '@/lib/supabase-db'
 import { Teacher } from '@/lib/types'
 
 vi.mock('@/lib/supabase-db', () => ({ getTeachers: vi.fn() }))
+vi.mock('@/lib/reviews', () => ({ getRatingSummaries: vi.fn(), getTeacherReviews: vi.fn() }))
 
 const ada: Teacher = {
   id: 'teacher-ada',
@@ -43,6 +45,8 @@ const profilePage = async (id: string) =>
 
 beforeEach(() => {
   vi.mocked(getTeachers).mockReset()
+  vi.mocked(getRatingSummaries).mockResolvedValue(new Map())
+  vi.mocked(getTeacherReviews).mockResolvedValue([])
 })
 
 describe('the teachers page', () => {
@@ -104,6 +108,43 @@ describe('finding a teacher on the teachers page', () => {
 
     expect(html).toContain('No teachers match')
     expect(html).toContain('href="/teachers"')
+  })
+})
+
+describe('teacher ratings', () => {
+  it('shows the average rating and how many reviews it comes from on the list', async () => {
+    vi.mocked(getTeachers).mockResolvedValue([booked])
+    vi.mocked(getRatingSummaries).mockResolvedValue(new Map([['teacher-joseph', { average: 4.5, count: 2 }]]))
+
+    const html = await listPage()
+
+    expect(html).toContain('Rated 4.5 out of 5 from 2 reviews')
+  })
+
+  it('still lists teachers when ratings cannot be loaded', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(getTeachers).mockResolvedValue([booked])
+    vi.mocked(getRatingSummaries).mockRejectedValue(new Error('connection lost'))
+
+    const html = await listPage()
+
+    expect(html).toContain('Joseph Okello')
+    expect(html).not.toContain('Rated')
+  })
+
+  it('shows each review on the profile with the student’s first name', async () => {
+    vi.mocked(getTeachers).mockResolvedValue([booked])
+    vi.mocked(getTeacherReviews).mockResolvedValue([
+      { id: 'r1', bookingId: 'b1', teacherId: 'teacher-joseph', studentId: 'u1', studentName: 'Sarah', rating: 5, comment: 'Patient and clear.', createdAt: '2026-12-01T10:00:00Z' },
+      { id: 'r2', bookingId: 'b2', teacherId: 'teacher-joseph', studentId: 'u2', studentName: 'Peter', rating: 4, createdAt: '2026-11-01T10:00:00Z' },
+    ])
+
+    const html = await profilePage('teacher-joseph')
+
+    expect(html).toContain('Rated 4.5 out of 5 from 2 reviews')
+    expect(html).toContain('Patient and clear.')
+    expect(html).toContain('Sarah')
+    expect(html).toContain('5 out of 5')
   })
 })
 

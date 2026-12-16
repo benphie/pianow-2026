@@ -248,7 +248,14 @@ export class ApiClient {
   }
 
   async getMyLessons() {
-    return this.request<{ bookings: LessonBooking[] }>('/bookings')
+    return this.request<{ bookings: Array<LessonBooking & { reviewed?: boolean }> }>('/bookings')
+  }
+
+  async reviewLesson(id: string, review: { rating: number; comment?: string }) {
+    return this.request<{ review: unknown }>(`/bookings/${encodeURIComponent(id)}/review`, {
+      method: 'POST',
+      body: JSON.stringify(review),
+    })
   }
 
   async changeLesson(id: string, action: 'accept' | 'decline' | 'complete' | 'cancel') {

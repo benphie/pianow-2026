@@ -3,6 +3,8 @@ import { notFound } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import TeacherPhoto from "@/components/teacher-photo"
 import { formatUgx, LESSON_TYPE_LABELS } from "@/lib/lesson-pricing"
+import { ratingText } from "@/lib/rating-text"
+import { getTeacherReviews } from "@/lib/reviews"
 import { getTeachers } from "@/lib/supabase-db"
 
 export const dynamic = "force-dynamic"
@@ -27,6 +29,15 @@ export default async function TeacherProfilePage({ params }: { params: Promise<{
   const teacher = (await getTeachers()).find(candidate => candidate.id === id)
   if (!teacher) notFound()
 
+  // Without reviews the profile is still useful, so a failure here only hides them
+  const reviews = await getTeacherReviews(teacher.id).catch(error => {
+    console.error("Could not load reviews:", error)
+    return []
+  })
+  const summary = reviews.length
+    ? { average: Math.round((reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length) * 10) / 10, count: reviews.length }
+    : null
+
   return (
     <div className="container mx-auto px-4 py-12 lg:py-16">
       <Link
@@ -38,7 +49,10 @@ export default async function TeacherProfilePage({ params }: { params: Promise<{
 
       <div className="mt-8 flex flex-col gap-8 sm:flex-row sm:items-center">
         <TeacherPhoto name={teacher.name} avatar={teacher.avatar} className="h-32 w-32 text-4xl" />
-        <h1 className="text-4xl font-semibold sm:text-5xl">{teacher.name}</h1>
+        <div>
+          <h1 className="text-4xl font-semibold sm:text-5xl">{teacher.name}</h1>
+          {summary && <p className="mt-2 text-lg">{ratingText(summary)}</p>}
+        </div>
       </div>
 
       <p className="mt-8 max-w-2xl whitespace-pre-line text-lg leading-relaxed">{teacher.bio}</p>
@@ -66,6 +80,22 @@ export default async function TeacherProfilePage({ params }: { params: Promise<{
         <Details title="Education" items={teacher.education} />
         <Details title="Certifications" items={teacher.certifications} />
       </div>
+
+      {reviews.length > 0 && (
+        <section className="mt-12 max-w-2xl border-t-2 border-gold-400 pt-5">
+          <h2 className="text-2xl font-semibold">What students say</h2>
+          <ul className="mt-4 space-y-5">
+            {reviews.map(review => (
+              <li key={review.id}>
+                <p className="font-semibold">
+                  {review.studentName} · {review.rating} out of 5
+                </p>
+                {review.comment && <p className="mt-1 whitespace-pre-line leading-relaxed">{review.comment}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }

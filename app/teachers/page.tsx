@@ -2,6 +2,8 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import TeacherPhoto from "@/components/teacher-photo"
 import { formatUgx, LESSON_TYPE_LABELS, LESSON_TYPES } from "@/lib/lesson-pricing"
+import { ratingText } from "@/lib/rating-text"
+import { getRatingSummaries, RatingSummary } from "@/lib/reviews"
 import { getTeachers } from "@/lib/supabase-db"
 import { filterTeachers, searchOptions } from "@/lib/teacher-search"
 import type { Teacher } from "@/lib/types"
@@ -70,10 +72,17 @@ function Filters({ teachers, search }: { teachers: Teacher[]; search: Search }) 
 
 export default async function TeachersPage({ searchParams }: { searchParams: Promise<Search> }) {
   const search = await searchParams
-  const allTeachers = await getTeachers().catch(error => {
-    console.error("Could not load teachers:", error)
-    return null
-  })
+  const [allTeachers, ratings] = await Promise.all([
+    getTeachers().catch(error => {
+      console.error("Could not load teachers:", error)
+      return null
+    }),
+    // Without ratings the list is still useful, so a failure here only hides them
+    getRatingSummaries().catch(error => {
+      console.error("Could not load teacher ratings:", error)
+      return new Map<string, RatingSummary>()
+    }),
+  ])
   const teachers =
     allTeachers &&
     filterTeachers(allTeachers, {
@@ -134,6 +143,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
                     <p className="mt-1 text-muted-foreground">{teacher.specialties.join(", ")}</p>
                   )}
                   <LessonSummary teacher={teacher} />
+                  {ratings.get(teacher.id) && <p className="mt-1 text-sm">{ratingText(ratings.get(teacher.id)!)}</p>}
                   <p className="mt-3 line-clamp-3 leading-relaxed">{teacher.bio}</p>
                   <Link href={`/teachers/${teacher.id}`} className={`mt-3 inline-block ${textLink}`}>
                     View profile<span className="sr-only"> of {teacher.name}</span>

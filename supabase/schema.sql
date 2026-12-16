@@ -311,6 +311,21 @@ CREATE TABLE IF NOT EXISTS live_class_seats (
   PRIMARY KEY (class_id, user_id)
 );
 
+-- 11e) Teacher reviews: one per lesson the teacher marked as done
+CREATE TABLE IF NOT EXISTS teacher_reviews (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  booking_id TEXT NOT NULL UNIQUE REFERENCES lesson_bookings(id) ON DELETE CASCADE,
+  teacher_id UUID NOT NULL REFERENCES teachers(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  student_name TEXT NOT NULL,
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_teacher_reviews_teacher_id ON teacher_reviews (teacher_id);
+CREATE INDEX IF NOT EXISTS idx_teacher_reviews_user_id ON teacher_reviews (user_id);
+
 -- 12) Upgrade databases created from an earlier version of this file
 --     (CREATE TABLE IF NOT EXISTS leaves existing tables as they were)
 ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT;
@@ -414,6 +429,7 @@ ALTER TABLE login_attempts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE password_resets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE live_classes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE live_class_seats ENABLE ROW LEVEL SECURITY;
+ALTER TABLE teacher_reviews ENABLE ROW LEVEL SECURITY;
 
 -- Remove policies from earlier versions of this file. They relied on Supabase Auth
 -- (auth.uid()), which the app doesn't use, so they never matched a real user.

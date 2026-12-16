@@ -116,3 +116,41 @@ test('a teacher accepts a request and sees how to reach the student', async ({ p
   await expect(page.getByText('Accepted', { exact: true })).toBeVisible()
   await expect(page.getByText('Email: sarah@test.dev')).toBeVisible()
 })
+
+test('a student rates a lesson the teacher marked as done', async ({ page }) => {
+  await signUpAsAnyone(page)
+  const done = {
+    id: 'booking-9',
+    studentId: 'me',
+    studentName: 'Smoke Tester',
+    teacherId: joseph.id,
+    teacherName: joseph.name,
+    lessonType: 'online',
+    date: '2026-01-05',
+    time: '10:00',
+    durationMinutes: 60,
+    price: 40000,
+    contactPhone: '0700 123456',
+    status: 'completed',
+    createdAt: '2026-01-01T00:00:00Z',
+    reviewed: false,
+  }
+  await page.route('**/api/bookings', route => route.fulfill({ json: { bookings: [done] } }))
+  let sent: Record<string, unknown> | null = null
+  await page.route('**/api/bookings/booking-9/review', async route => {
+    sent = route.request().postDataJSON()
+    await route.fulfill({ status: 201, json: { review: {} } })
+  })
+
+  await page.goto('/account/lessons')
+  const send = page.getByRole('button', { name: 'Send review' })
+  await waitForHydration(send)
+  await expect(send).toBeDisabled()
+
+  await page.getByLabel('4 stars').check()
+  await page.getByLabel(/Comment/).fill('Clear and patient.')
+  await send.click()
+
+  await expect(page.getByText('Thanks for your review.')).toBeVisible()
+  expect(sent).toEqual({ rating: 4, comment: 'Clear and patient.' })
+})

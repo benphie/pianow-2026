@@ -2,6 +2,7 @@ import { after, NextRequest, NextResponse } from 'next/server'
 import { requireUser } from '@/lib/api-auth'
 import { sendBookingNotice } from '@/lib/booking-notices'
 import { createBooking, getStudentBookings } from '@/lib/bookings'
+import { getReviewedBookingIds } from '@/lib/reviews'
 import { lessonPrice, lessonStartsAt, todayInUganda } from '@/lib/lesson-pricing'
 import { siteUrl } from '@/lib/site-url'
 import { getTeachers } from '@/lib/supabase-db'
@@ -21,7 +22,8 @@ export async function GET(request: NextRequest) {
     const auth = await requireUser(request)
     if (auth.response) return auth.response
 
-    return NextResponse.json({ bookings: await getStudentBookings(auth.user.id) })
+    const [bookings, reviewed] = await Promise.all([getStudentBookings(auth.user.id), getReviewedBookingIds(auth.user.id)])
+    return NextResponse.json({ bookings: bookings.map(booking => ({ ...booking, reviewed: reviewed.has(booking.id) })) })
   } catch (error) {
     console.error('List lessons error:', error)
     return refuse('Your lessons could not be loaded. Please try again.', 500)
