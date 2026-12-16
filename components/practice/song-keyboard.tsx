@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { playNote } from "@/lib/piano"
+import { getAudioContext, playNote } from "@/lib/piano"
 import { keyForLetter, PRACTICE_KEYS, PRACTICE_SONGS, PracticeKey } from "@/lib/practice-songs"
 
 const WHITE = PRACTICE_KEYS.filter(key => !key.isBlack)
@@ -22,6 +22,8 @@ export function SongKeyboard() {
   const [message, setMessage] = useState<string | null>(null)
   const [playingDemo, setPlayingDemo] = useState(false)
   const timers = useRef<number[]>([])
+  // The demo's notes go through this, so stopping can silence the ones already booked to play
+  const demoOutput = useRef<GainNode | null>(null)
 
   const song = PRACTICE_SONGS[songIndex]
   const finished = position === song.notes.length
@@ -30,6 +32,14 @@ export function SongKeyboard() {
   const stopTimers = () => {
     timers.current.forEach(timer => window.clearTimeout(timer))
     timers.current = []
+    const output = demoOutput.current
+    demoOutput.current = null
+    if (output) {
+      const now = output.context.currentTime
+      output.gain.setValueAtTime(output.gain.value, now)
+      output.gain.linearRampToValueAtTime(0, now + 0.05)
+      window.setTimeout(() => output.disconnect(), 100)
+    }
   }
   useEffect(() => stopTimers, [])
 
@@ -80,6 +90,11 @@ export function SongKeyboard() {
 
   function playDemo() {
     stopTimers()
+    const context = getAudioContext()
+    if (!context) return
+    const output = context.createGain()
+    output.connect(context.destination)
+    demoOutput.current = output
     setPlayingDemo(true)
     setMessage(null)
     const secondsPerBeat = 60 / song.bpm
@@ -87,7 +102,7 @@ export function SongKeyboard() {
     for (const note of song.notes) {
       const key = byNote(note.note)
       const length = note.beats * secondsPerBeat
-      playNote(key.frequency, { delay: at, length: Math.max(0.4, length * 1.2) })
+      playNote(key.frequency, { delay: at, length: Math.max(0.4, length * 1.2), output })
       timers.current.push(window.setTimeout(() => light(key.note, length * 900), at * 1000))
       at += length
     }

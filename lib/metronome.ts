@@ -33,3 +33,29 @@ export function tempoName(bpm: number): string {
   if (bpm < 168) return 'Allegro (fast)'
   return 'Presto (very fast)'
 }
+
+export interface ClickPlan {
+  nextAt: number // When the next click is due, in seconds on the audio clock
+  count: number // Clicks so far
+}
+
+// The clicks due before `now + lookAhead`, and where to carry on from.
+// After a stall (a busy phone, or a tab coming back to the front) the missed clicks are skipped,
+// because booking them all at once would play them as one burst.
+export function planClicks(
+  plan: ClickPlan,
+  now: number,
+  secondsPerBeat: number,
+  beatsPerBar: number,
+  lookAhead = 0.1
+): { clicks: Array<{ at: number; beat: number }>; plan: ClickPlan } {
+  let { nextAt, count } = plan
+  if (nextAt < now) nextAt = now + 0.05
+  const clicks: Array<{ at: number; beat: number }> = []
+  while (nextAt < now + lookAhead) {
+    clicks.push({ at: nextAt, beat: count % beatsPerBar })
+    nextAt += secondsPerBeat
+    count++
+  }
+  return { clicks, plan: { nextAt, count } }
+}

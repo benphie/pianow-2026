@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { BEATS_PER_BAR, clampBpm, MAX_BPM, MIN_BPM, recordTap, tempoFromTaps, tempoName, TimeSignature } from "@/lib/metronome"
+import { BEATS_PER_BAR, clampBpm, ClickPlan, MAX_BPM, MIN_BPM, planClicks, recordTap, tempoFromTaps, tempoName, TimeSignature } from "@/lib/metronome"
 import { getAudioContext, playClick } from "@/lib/piano"
 
 // Clicks are put on the audio clock a little ahead, so they stay steady even when the page is busy
@@ -27,16 +27,14 @@ export function Metronome() {
     const context = getAudioContext()
     if (!context) return
 
-    let nextAt = context.currentTime + 0.05
-    let count = 0
+    let plan: ClickPlan = { nextAt: context.currentTime + 0.05, count: 0 }
     const timers: number[] = []
     const interval = window.setInterval(() => {
-      while (nextAt < context.currentTime + LOOK_AHEAD_S) {
-        const inBar = count % beatsRef.current
-        playClick(nextAt, inBar === 0)
-        timers.push(window.setTimeout(() => setBeat(inBar), Math.max(0, (nextAt - context.currentTime) * 1000)))
-        nextAt += 60 / bpmRef.current
-        count++
+      const due = planClicks(plan, context.currentTime, 60 / bpmRef.current, beatsRef.current, LOOK_AHEAD_S)
+      plan = due.plan
+      for (const click of due.clicks) {
+        playClick(click.at, click.beat === 0)
+        timers.push(window.setTimeout(() => setBeat(click.beat), Math.max(0, (click.at - context.currentTime) * 1000)))
       }
     }, CHECK_EVERY_MS)
 

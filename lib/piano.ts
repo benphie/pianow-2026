@@ -77,7 +77,11 @@ export function playClick(at: number, accent: boolean) {
   tone.stop(at + 0.06)
 }
 
-export function playNote(frequency: number, { delay = 0, length = 1.6, loudness = 0.3 } = {}) {
+// `output` lets a caller send a run of notes through one volume control, so it can silence them together
+export function playNote(
+  frequency: number,
+  { delay = 0, length = 1.6, loudness = 0.3, output }: { delay?: number; length?: number; loudness?: number; output?: AudioNode } = {}
+) {
   const context = getAudioContext()
   if (!context) return
 
@@ -86,7 +90,7 @@ export function playNote(frequency: number, { delay = 0, length = 1.6, loudness 
   volume.gain.setValueAtTime(0.0001, start)
   volume.gain.exponentialRampToValueAtTime(loudness, start + 0.01)
   volume.gain.exponentialRampToValueAtTime(0.0001, start + length)
-  volume.connect(context.destination)
+  volume.connect(output ?? context.destination)
 
   // The note plus a quieter octave above gives a soft, piano-like tone
   for (const [multiple, level] of [[1, 1], [2, 0.25]]) {
