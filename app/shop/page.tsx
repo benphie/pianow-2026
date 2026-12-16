@@ -278,8 +278,10 @@ export default function ShopPage() {
           </div>
         </div>
 
-        {/* Quick Category Navigation Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
+        {/* Quick Category Navigation Bar. On phones it scrolls sideways; the fade shows there is more. */}
+        <div className="relative mb-6">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-background to-transparent sm:hidden" />
+        <div className="flex items-center gap-2 overflow-x-auto pb-3 pr-8 sm:pr-0 no-scrollbar">
           {categoryTabs.map((tab) => {
             const Icon = tab.icon
             const active = tab.id === "all" ? isAllSelected : (selectedCategories.length === 1 && selectedCategories[0] === tab.id)
@@ -309,6 +311,7 @@ export default function ShopPage() {
               </button>
             )
           })}
+        </div>
         </div>
         
         {/* Search and Filter */}
