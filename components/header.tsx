@@ -47,6 +47,21 @@ const Header = () => {
   const [mounted, setMounted] = useState(false)
   const { resolvedTheme, setTheme } = useTheme()
 
+  // The member's own pages. The Account menu lists them all; the phone menu lists those it has no other link to.
+  const accountLinks = [
+    { href: "/account/profile", label: "My Profile & Account", icon: User, inPhoneMenu: false },
+    { href: "/lessons/tracker", label: "Learning Progress Tracker", icon: BookOpen, inPhoneMenu: true },
+    { href: "/account/lessons", label: "My lessons", icon: CalendarDays, inPhoneMenu: true },
+    ...(user?.role === "teacher" ? [{ href: "/teach", label: "Teaching", icon: Presentation, inPhoneMenu: true }] : []),
+    ...(user?.role === "admin"
+      ? [
+          { href: "/admin/applications", label: "Teacher applications", icon: GraduationCap, inPhoneMenu: true },
+          { href: "/admin/live-classes", label: "Schedule live classes", icon: Radio, inPhoneMenu: true },
+        ]
+      : []),
+    { href: "/shop", label: "Music Store", icon: ShoppingBag, inPhoneMenu: false },
+  ]
+
   const [notifications, setNotifications] = useState<NotificationItem[]>([])
   const [cartCount, setCartCount] = useState<number>(0)
 
@@ -437,40 +452,12 @@ const Header = () => {
                 <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                   Navigation & Profile
                 </div>
-                <DropdownMenuItem onClick={() => handleNavigate("/account/profile")} className="cursor-pointer font-medium py-2">
-                  <User className="h-4 w-4 mr-2.5 text-purple-600" />
-                  My Profile & Account
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleNavigate("/lessons/tracker")} className="cursor-pointer font-medium py-2">
-                  <BookOpen className="h-4 w-4 mr-2.5 text-purple-600" />
-                  Learning Progress Tracker
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleNavigate("/account/lessons")} className="cursor-pointer font-medium py-2">
-                  <CalendarDays className="h-4 w-4 mr-2.5 text-purple-600" />
-                  My lessons
-                </DropdownMenuItem>
-                {user?.role === "teacher" && (
-                  <DropdownMenuItem onClick={() => handleNavigate("/teach")} className="cursor-pointer font-medium py-2">
-                    <Presentation className="h-4 w-4 mr-2.5 text-purple-600" />
-                    Teaching
+                {accountLinks.map(({ href, label, icon: Icon }) => (
+                  <DropdownMenuItem key={href} onClick={() => handleNavigate(href)} className="cursor-pointer font-medium py-2">
+                    <Icon className="h-4 w-4 mr-2.5 text-purple-600" />
+                    {label}
                   </DropdownMenuItem>
-                )}
-                {user?.role === "admin" && (
-                  <DropdownMenuItem onClick={() => handleNavigate("/admin/applications")} className="cursor-pointer font-medium py-2">
-                    <GraduationCap className="h-4 w-4 mr-2.5 text-purple-600" />
-                    Teacher applications
-                  </DropdownMenuItem>
-                )}
-                {user?.role === "admin" && (
-                  <DropdownMenuItem onClick={() => handleNavigate("/admin/live-classes")} className="cursor-pointer font-medium py-2">
-                    <Radio className="h-4 w-4 mr-2.5 text-purple-600" />
-                    Schedule live classes
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onClick={() => handleNavigate("/shop")} className="cursor-pointer font-medium py-2">
-                  <ShoppingBag className="h-4 w-4 mr-2.5 text-purple-600" />
-                  Music Store
-                </DropdownMenuItem>
+                ))}
 
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout} className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/30 cursor-pointer font-semibold py-2">
@@ -571,6 +558,18 @@ const Header = () => {
                           <LogOut className="h-3.5 w-3.5 mr-1" />
                           Sign Out
                         </Button>
+                      </div>
+                      <div className="space-y-0.5">
+                        {accountLinks.filter(link => link.inPhoneMenu).map(({ href, label, icon: Icon }) => (
+                          <button
+                            key={href}
+                            onClick={() => { handleNavigate(href); setMobileMenuOpen(false) }}
+                            className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-purple-100 dark:hover:bg-purple-950/40 hover:text-purple-700 text-left transition-colors"
+                          >
+                            <Icon className="h-4 w-4 text-purple-600" />
+                            {label}
+                          </button>
+                        ))}
                       </div>
                     </div>
                   ) : (
