@@ -183,3 +183,26 @@ export const bookingInput = z
   })
 
 export const bookingAction = z.object({ action: z.enum(['accept', 'decline', 'complete', 'cancel']) })
+
+const isSecureLink = (value: string) => {
+  try {
+    return new URL(value).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+export const liveClassInput = z
+  .object({
+    title: requiredText(120),
+    description: text(1000).optional(),
+    hostName: requiredText(100),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a date.'),
+    time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Choose a time.'),
+    durationMinutes: z.number().int().min(15).max(240),
+    joinUrl: z.string().trim().max(500),
+    capacity: z.number().int().min(1).max(100_000).nullable().optional(),
+  })
+  .refine(liveClass => isSecureLink(liveClass.joinUrl), {
+    message: 'Enter the https:// link people use to join, such as a YouTube Live or Google Meet link.',
+  })

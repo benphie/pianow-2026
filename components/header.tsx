@@ -461,6 +461,12 @@ const Header = () => {
                     Teacher applications
                   </DropdownMenuItem>
                 )}
+                {user?.role === "admin" && (
+                  <DropdownMenuItem onClick={() => handleNavigate("/admin/live-classes")} className="cursor-pointer font-medium py-2">
+                    <Radio className="h-4 w-4 mr-2.5 text-purple-600" />
+                    Schedule live classes
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={() => handleNavigate("/shop")} className="cursor-pointer font-medium py-2">
                   <ShoppingBag className="h-4 w-4 mr-2.5 text-purple-600" />
                   Music Store
