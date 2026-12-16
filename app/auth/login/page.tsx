@@ -1,12 +1,12 @@
 
 "use client"
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/lib/auth-context"
 import Link from "next/link"
-import GoogleSignIn, { googleSignInEnabled } from "@/components/auth/google-sign-in"
+import GoogleSignIn from "@/components/auth/google-sign-in"
 import { AuthLink } from "@/components/auth/auth-link"
 import { toastOnNextPage } from "@/lib/next-page-toast"
 import { safeRedirect } from "@/lib/safe-redirect"
@@ -42,7 +42,11 @@ const floatingNotes = Array.from({ length: 10 }).map((_, i) => ({ id: i }));
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPasswordHelp, setShowPasswordHelp] = useState(false);
+  const [passwordWasReset, setPasswordWasReset] = useState(false);
+
+  useEffect(() => {
+    setPasswordWasReset(new URLSearchParams(window.location.search).get("reset") === "done");
+  }, []);
   const [loading, setLoading] = useState(false);
   const [pressedKeys, setPressedKeys] = useState<Set<number>>(new Set());
   const { login, isLoading } = useAuth()
@@ -246,15 +250,12 @@ export default function LoginPage() {
                   <input id="remember" type="checkbox" className="accent-purple-500 rounded" />{" "}
                   Remember me
                 </label>
-                <button type="button" className="underline" aria-expanded={showPasswordHelp} onClick={() => setShowPasswordHelp(true)}>Forgot password?</button>
+                <Link href="/auth/forgot-password" className="underline">Forgot password?</Link>
             </div>
 
-              {showPasswordHelp && (
+              {passwordWasReset && (
                 <p role="status" className="text-sm leading-relaxed text-white/90">
-                  {googleSignInEnabled
-                    ? "If your account uses a Gmail address, choose Continue with Google below to get back in. Otherwise, call us on "
-                    : "Passwords can't be reset online yet. To get back into your account, call us on "}
-                  <a href="tel:0769397959" className="underline">0769397959</a>.
+                  Password changed. Log in with your new password.
                 </p>
               )}
 

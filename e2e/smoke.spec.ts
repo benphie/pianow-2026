@@ -192,15 +192,6 @@ test('the login page explains when there have been too many failed attempts', as
   await expect(page.getByText('Too many failed login attempts').first()).toBeVisible()
 })
 
-test('someone who forgot their password is told what to do', async ({ page }) => {
-  await page.goto('/auth/login')
-  const forgot = page.getByRole('button', { name: 'Forgot password?' })
-  await waitForHydration(forgot)
-  await forgot.click()
-
-  await expect(page.getByRole('status').getByRole('link', { name: '0769397959' })).toBeVisible()
-})
-
 test('signing in does not send anyone to another website', async ({ page }) => {
   await signUp(page, `redirect-${Date.now()}@test.dev`, 'correct-horse-battery')
 

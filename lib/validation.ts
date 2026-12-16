@@ -46,6 +46,10 @@ export const changePasswordInput = z.object({
   newPassword: passwordInput,
 })
 
+export const forgotPasswordInput = z.object({ email: z.string().trim().toLowerCase().email().max(254) })
+
+export const resetPasswordInput = z.object({ token: z.string().min(20).max(200), password: passwordInput })
+
 export const googleSignInInput = z.object({ credential: z.string().min(1).max(8000) })
 
 export const profileInput = z.object({

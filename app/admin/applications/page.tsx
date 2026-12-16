@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useState } from "react"
 import {
   AlertDialog,
@@ -80,6 +81,13 @@ export default function TeacherApplicationsPage() {
   return (
     <div className="container mx-auto px-4 py-12 lg:py-16">
       <h1 className="text-4xl font-semibold sm:text-5xl">Teacher applications</h1>
+      {isAdmin && (
+        <p className="mt-3">
+          <Link href="/admin/password-reset" className="font-semibold text-purple-700 hover:underline dark:text-purple-300">
+            Make a password reset link
+          </Link>
+        </p>
+      )}
 
       {!isAdmin && <p className="mt-6 text-lg text-muted-foreground">Only PIANOW admins can see this page.</p>}
       {isAdmin && loadFailed && (

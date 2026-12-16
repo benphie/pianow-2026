@@ -127,6 +127,27 @@ export class ApiClient {
     })
   }
 
+  async forgotPassword(email: string) {
+    return this.request<{ message: string }>('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    })
+  }
+
+  async resetPassword(token: string, password: string) {
+    return this.request<{ success: boolean }>('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token, password }),
+    })
+  }
+
+  async makePasswordResetLink(email: string) {
+    return this.request<{ link: string; expiresAt: string }>('/admin/password-reset-link', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    })
+  }
+
   async getProfile() {
     return this.request<{ profile: UserProfile }>('/auth/profile')
   }
