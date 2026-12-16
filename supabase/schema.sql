@@ -246,7 +246,7 @@ CREATE INDEX IF NOT EXISTS idx_practice_sessions_date ON practice_sessions (date
 
 -- 11) Lesson Bookings Table
 CREATE TABLE IF NOT EXISTS lesson_bookings (
-  id TEXT PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   teacher_id UUID REFERENCES teachers(id) ON DELETE SET NULL,
   teacher_name TEXT NOT NULL,
@@ -314,7 +314,7 @@ CREATE TABLE IF NOT EXISTS live_class_seats (
 -- 11e) Teacher reviews: one per lesson the teacher marked as done
 CREATE TABLE IF NOT EXISTS teacher_reviews (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  booking_id TEXT NOT NULL UNIQUE REFERENCES lesson_bookings(id) ON DELETE CASCADE,
+  booking_id UUID NOT NULL UNIQUE REFERENCES lesson_bookings(id) ON DELETE CASCADE,
   teacher_id UUID NOT NULL REFERENCES teachers(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   student_name TEXT NOT NULL,
