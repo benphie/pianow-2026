@@ -2,8 +2,8 @@
 
 import { NextRequest } from 'next/server'
 import { generateToken } from '@/lib/auth-utils'
-import { createProduct, createTeacher, createUser } from '@/lib/supabase-db'
-import { Product, User } from '@/lib/types'
+import { createTeacher, createUser } from '@/lib/supabase-db'
+import { User } from '@/lib/types'
 
 let counter = 0
 export const uniqueEmail = (prefix = 'user') => `${prefix}-${Date.now()}-${++counter}@test.dev`
@@ -26,17 +26,6 @@ export async function makeTeacher() {
   await nextMillisecond()
   const profile = await createTeacher({ userId: user.id, name: 'Test Teacher', bio: 'Teaches tests' })
   return { user, token, profile }
-}
-
-export async function makeProduct(overrides: Partial<Product> = {}) {
-  await nextMillisecond()
-  return createProduct({
-    name: 'Test Piano',
-    description: 'A piano for tests',
-    price: 100,
-    category: 'piano',
-    ...overrides,
-  })
 }
 
 interface RequestOptions {

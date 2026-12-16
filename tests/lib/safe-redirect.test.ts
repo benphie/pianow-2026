@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { safeRedirect } from '@/lib/safe-redirect'
 
 describe('where a visitor goes after logging in', () => {
-  it.each(['/shop/pianos', '/lessons?level=Beginner', '/'])('keeps a page on this site: %s', path => {
+  it.each(['/teachers/apply', '/lessons?level=Beginner', '/'])('keeps a page on this site: %s', path => {
     expect(safeRedirect(path)).toBe(path)
   })
 
@@ -21,6 +21,6 @@ describe('where a visitor goes after logging in', () => {
   })
 
   it('never sends someone back to the login or signup page', () => {
-    expect(safeRedirect('/auth/login?redirect=/shop')).toBe('/')
+    expect(safeRedirect('/auth/login?redirect=/teachers')).toBe('/')
   })
 })

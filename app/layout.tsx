@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://pianow.app'),
   title: "PIANOW - Learn Music Online",
   description:
-    "Learn piano, guitar, drums and more with video lessons, read music guides on our blog, and shop instruments.",
+    "Learn piano, guitar, drums and more with video lessons, and read music guides on our blog.",
   generator: 'v0.app',
   icons: {
     icon: '/pianow logo1.png',
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "PIANOW - Learn Music Online",
-    description: "Learn piano, guitar, drums and more with video lessons, read music guides on our blog, and shop instruments.",
+    description: "Learn piano, guitar, drums and more with video lessons, and read music guides on our blog.",
     images: ['/pianow logo1.png'],
   },
 }

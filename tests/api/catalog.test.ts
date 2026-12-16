@@ -1,16 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { DELETE as deleteLesson, PUT as updateLesson } from '@/app/api/lessons/[id]/route'
 import { POST as createLesson } from '@/app/api/lessons/route'
-import { POST as createProduct } from '@/app/api/products/route'
 import { POST as createTeacher } from '@/app/api/teachers/route'
 import { apiRequest, makeTeacher, makeUser, routeContext } from '../helpers'
 
-const product = { name: 'Test Piano', description: 'A piano', price: 100, category: 'piano' }
 const lesson = { title: 'Scales', description: 'Major scales' }
-
-function postProduct(token?: string, body: unknown = product) {
-  return createProduct(apiRequest('/api/products', { method: 'POST', token, body }))
-}
 
 function postLesson(token?: string, body: unknown = lesson) {
   return createLesson(apiRequest('/api/lessons', { method: 'POST', token, body }))
@@ -29,38 +23,6 @@ async function makeOwnLesson(token: string): Promise<string> {
   return body.lesson.id
 }
 
-describe('creating products', () => {
-  it('requires a login', async () => {
-    expect((await postProduct()).status).toBe(401)
-  })
-
-  it.each(['user', 'teacher'] as const)('is refused for a %s', async role => {
-    const { token } = await makeUser(role)
-    expect((await postProduct(token)).status).toBe(403)
-  })
-
-  it('is allowed for an admin', async () => {
-    const { token } = await makeUser('admin')
-    expect((await postProduct(token)).status).toBe(201)
-  })
-
-  it.each([
-    ['a negative price', { ...product, price: -5 }],
-    ['an unknown category', { ...product, category: 'kazoo' }],
-    ['a missing name', { ...product, name: '' }],
-  ])('rejects %s', async (_label, body) => {
-    const { token } = await makeUser('admin')
-    expect((await postProduct(token, body)).status).toBe(400)
-  })
-
-  it('rejects malformed JSON', async () => {
-    const { token } = await makeUser('admin')
-    const res = await createProduct(apiRequest('/api/products', { method: 'POST', token, rawBody: '{oops' }))
-
-    expect(res.status).toBe(400)
-  })
-})
-
 describe('creating lessons', () => {
   it('requires a login', async () => {
     expect((await postLesson()).status).toBe(401)
@@ -69,6 +31,13 @@ describe('creating lessons', () => {
   it('is refused for a student', async () => {
     const { token } = await makeUser()
     expect((await postLesson(token)).status).toBe(403)
+  })
+
+  it('rejects malformed JSON', async () => {
+    const { token } = await makeTeacher()
+    const res = await createLesson(apiRequest('/api/lessons', { method: 'POST', token, rawBody: '{oops' }))
+
+    expect(res.status).toBe(400)
   })
 
   it('assigns a teacher their own profile', async () => {

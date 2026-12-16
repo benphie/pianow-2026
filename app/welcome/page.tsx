@@ -9,7 +9,7 @@ import { BLOG_POSTS } from '@/lib/blog-data'
 
 const title = 'PIANOW: learn piano, from your first note to gospel chords'
 const description =
-  'Play your first tune right on the page, then sign up for piano and drum lessons, a practice log, articles for working musicians and an instrument shop.'
+  'Play your first tune right on the page, then sign up for free piano and drum lessons, a practice log and articles for working musicians.'
 
 export const metadata: Metadata = {
   title,
@@ -30,13 +30,6 @@ const practicePlan = [
   { minutes: 5, size: 'lg:flex-[5]', title: 'Make something up', text: 'Then write it in your log.', color: 'bg-gold-400 text-purple-950' },
 ]
 
-const instruments = [
-  { name: 'Yamaha PSR-E473', keys: '61 keys', image: 'yamaha-psr-e473', width: 640, height: 207 },
-  { name: 'Roland FP-30X', keys: '88 weighted keys', image: 'roland-fp-30x', width: 760, height: 601 },
-  { name: 'Korg B2', keys: '88 weighted keys', image: 'korg-b2', width: 760, height: 539 },
-  { name: 'Roland RP-107', keys: '88 weighted keys', image: 'roland-rp-107', width: 760, height: 587 },
-]
-
 const questions = [
   {
     question: 'Does it cost anything to join?',
@@ -53,11 +46,11 @@ const questions = [
   },
   {
     question: 'Is it only piano?',
-    answer: 'Piano and keyboard come first. There are drum lessons too, and the shop also has guitars and audio gear.',
+    answer: 'Piano and keyboard come first. There are drum lessons too.',
   },
   {
     question: 'Why do I have to log in?',
-    answer: 'Your practice log, cart and profile are yours, so PIANOW asks who you are before opening them.',
+    answer: 'Your practice log and profile are yours, so PIANOW asks who you are before opening them.',
   },
 ]
 
@@ -172,35 +165,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="container mx-auto px-4 py-20 lg:py-28">
-          <div className="max-w-2xl">
-            <h2 className="text-4xl font-semibold sm:text-5xl">Need something to play?</h2>
-            <p className="mt-4 text-lg leading-relaxed text-purple-900">
-              Members can browse keyboards and pianos from Yamaha, Roland, Korg, Kawai, Casio and Kurzweil, along with
-              guitars, drums and audio gear.
-            </p>
-          </div>
-          <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4 lg:gap-x-10">
-            {instruments.map(instrument => (
-              <li key={instrument.name} className="flex flex-col justify-end">
-                <img
-                  src={`/landing/${instrument.image}.webp`}
-                  alt=""
-                  width={instrument.width}
-                  height={instrument.height}
-                  loading="lazy"
-                  className="w-full"
-                />
-                <div className="mt-5 border-t-2 border-gold-400 pt-4">
-                  <h3 className="text-lg font-semibold">{instrument.name}</h3>
-                  <p className="text-purple-800">{instrument.keys}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="bg-purple-50 py-20 lg:py-28">
+        <section className="py-20 lg:py-28">
           <div className="container mx-auto grid gap-16 px-4 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <h2 className="text-4xl font-semibold sm:text-5xl">Read between sessions.</h2>
@@ -231,20 +196,22 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="container mx-auto grid gap-10 px-4 py-20 lg:grid-cols-12 lg:py-28">
-          <h2 className="text-4xl font-semibold sm:text-5xl lg:col-span-4">Before you join</h2>
-          <div className="divide-y divide-purple-200 border-y border-purple-200 lg:col-span-8">
-            {questions.map(({ question, answer }) => (
-              <details key={question} className="group">
-                <summary className={`flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-xl font-semibold [&::-webkit-details-marker]:hidden ${focus}`}>
-                  {question}
-                  <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0 text-purple-600 transition-transform group-open:rotate-45" aria-hidden="true">
-                    <path d="M10 3v14M3 10h14" stroke="currentColor" strokeWidth={2} strokeLinecap="round" />
-                  </svg>
-                </summary>
-                <p className="max-w-2xl pb-6 text-lg leading-relaxed text-purple-900">{answer}</p>
-              </details>
-            ))}
+        <section className="bg-purple-50">
+          <div className="container mx-auto grid gap-10 px-4 py-20 lg:grid-cols-12 lg:py-28">
+            <h2 className="text-4xl font-semibold sm:text-5xl lg:col-span-4">Before you join</h2>
+            <div className="divide-y divide-purple-200 border-y border-purple-200 lg:col-span-8">
+              {questions.map(({ question, answer }) => (
+                <details key={question} className="group">
+                  <summary className={`flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-xl font-semibold [&::-webkit-details-marker]:hidden ${focus}`}>
+                    {question}
+                    <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0 text-purple-600 transition-transform group-open:rotate-45" aria-hidden="true">
+                      <path d="M10 3v14M3 10h14" stroke="currentColor" strokeWidth={2} strokeLinecap="round" />
+                    </svg>
+                  </summary>
+                  <p className="max-w-2xl pb-6 text-lg leading-relaxed text-purple-900">{answer}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

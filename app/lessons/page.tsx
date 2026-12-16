@@ -1,113 +1,182 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Search, Clock } from "lucide-react"
-import VideoThumbnail from "@/components/video-thumbnail"
-import { lessons } from "@/lib/lesson-catalog"
+import { Input } from "@/components/ui/input"
+import { Clock, Play, Search, ExternalLink } from "lucide-react"
+import Image from "next/image"
+import { youtubeLessons } from "@/lib/youtube-lessons"
+
 
 export default function LessonsPage() {
   const [searchQuery, setSearchQuery] = useState("")
-  const [selectedLevel, setSelectedLevel] = useState("all")
-  const [selectedInstrument, setSelectedInstrument] = useState("all")
+  const [selectedLevel, setSelectedLevel] = useState("All")
+  const query = searchQuery.toLowerCase()
+  const filteredLessons = youtubeLessons.filter(
+    lesson =>
+      (lesson.title.toLowerCase().includes(query) || lesson.description.toLowerCase().includes(query)) &&
+      (selectedLevel === "All" || lesson.level === selectedLevel),
+  )
 
-  const filteredLessons = lessons.filter((lesson) => {
-    const matchesSearch =
-      lesson.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lesson.description.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesLevel = selectedLevel === "all" || lesson.level.toLowerCase() === selectedLevel.toLowerCase()
-    const matchesInstrument =
-      selectedInstrument === "all" || lesson.instrument.toLowerCase() === selectedInstrument.toLowerCase()
+  const [selectedVideo, setSelectedVideo] = useState<string | null>(null)
 
-    return matchesSearch && matchesLevel && matchesInstrument
-  })
+  const openYouTubeVideo = (videoId: string) => {
+    setSelectedVideo(videoId)
+  }
+
+  const closeVideo = () => {
+    setSelectedVideo(null)
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold mb-4">Music Lessons</h1>
-        <p className="text-xl text-muted-foreground mb-6">
-          Video lessons to learn from at your own pace
-        </p>
-
-        {/* Search and Filters */}
-        <div className="flex flex-col md:flex-row gap-4 mb-6">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-            <Input
-              placeholder="Search lessons or topics..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
-            />
+      {/* YouTube Video Modal */}
+      {selectedVideo && (
+        <div className="fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center p-4">
+          <div className="relative w-full max-w-4xl">
+            <button
+              onClick={closeVideo}
+              className="absolute -top-12 right-0 text-white text-2xl hover:text-gray-300 z-10"
+            >
+              ✕ Close
+            </button>
+            <div className="aspect-video w-full">
+              <iframe
+                width="100%"
+                height="100%"
+                src={`https://www.youtube.com/embed/${selectedVideo}?autoplay=1&rel=0`}
+                title="YouTube video player"
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="rounded-lg"
+              ></iframe>
+            </div>
           </div>
-          <Select value={selectedLevel} onValueChange={setSelectedLevel}>
-            <SelectTrigger className="w-full md:w-[180px]">
-              <SelectValue placeholder="Skill Level" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Levels</SelectItem>
-              <SelectItem value="beginner">Beginner</SelectItem>
-              <SelectItem value="intermediate">Intermediate</SelectItem>
-              <SelectItem value="advanced">Advanced</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={selectedInstrument} onValueChange={setSelectedInstrument}>
-            <SelectTrigger className="w-full md:w-[180px]">
-              <SelectValue placeholder="Instrument" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Instruments</SelectItem>
-              <SelectItem value="piano">Piano</SelectItem>
-              <SelectItem value="guitar">Guitar</SelectItem>
-              <SelectItem value="drums">Drums</SelectItem>
-              <SelectItem value="voice">Voice</SelectItem>
-            </SelectContent>
-          </Select>
+        </div>
+      )}
+
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold mb-2">Lessons</h1>
+        <p className="text-muted-foreground">Free piano and drum lessons from teachers on YouTube</p>
+      </div>
+
+      <div className="mb-8 space-y-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Search lessons..."
+            className="pl-10"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+        
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant={selectedLevel === "All" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setSelectedLevel("All")}
+          >
+            All ({youtubeLessons.length})
+          </Button>
+          <Button
+            variant={selectedLevel === "Beginner" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setSelectedLevel("Beginner")}
+          >
+            Beginner ({youtubeLessons.filter(l => l.level === "Beginner").length})
+          </Button>
+          <Button
+            variant={selectedLevel === "Intermediate" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setSelectedLevel("Intermediate")}
+          >
+            Intermediate ({youtubeLessons.filter(l => l.level === "Intermediate").length})
+          </Button>
+          <Button
+            variant={selectedLevel === "Advanced" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setSelectedLevel("Advanced")}
+          >
+            Advanced ({youtubeLessons.filter(l => l.level === "Advanced").length})
+          </Button>
         </div>
       </div>
 
-      {/* Lessons Grid */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {filteredLessons.map((lesson) => (
-          <Card key={lesson.id} className="relative overflow-hidden hover:shadow-lg transition-shadow">
-            <div className="relative">
-              <VideoThumbnail
-                videoUrl={lesson.videoUrl}
-                alt={lesson.title}
-                className="w-full h-48 object-cover"
-                timeOffset={10}
-              />
-              <div className="absolute top-2 left-2">
-                <Badge variant="secondary">{lesson.level}</Badge>
-              </div>
-              <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-sm">
-                <Clock className="h-3 w-3 inline mr-1" />
-                {lesson.duration}
-              </div>
-            </div>
-            <CardHeader>
-              <CardTitle className="line-clamp-2">
-                <Link href={`/lessons/${lesson.id}`} className="hover:underline after:absolute after:inset-0">
-                  {lesson.title}
-                </Link>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground line-clamp-2">{lesson.description}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {filteredLessons.length === 0 && (
+      {filteredLessons.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredLessons.map((lesson) => (
+            <Card key={lesson.id} className="overflow-hidden transition-all duration-300 hover:shadow-lg">
+              <CardContent className="p-0">
+                <div
+                  className="relative h-[180px] w-full group cursor-pointer"
+                  onClick={() => openYouTubeVideo(lesson.videoId)}
+                >
+                  <Image
+                    src={lesson.thumbnail || "/placeholder.svg"}
+                    alt={lesson.title}
+                    fill
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <Button variant="secondary" size="icon" className="rounded-full h-12 w-12">
+                      <Play className="h-6 w-6" />
+                    </Button>
+                  </div>
+                  <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-sm flex items-center">
+                    <Clock className="h-3 w-3 mr-1" />
+                    {lesson.duration}
+                  </div>
+                  <div className="absolute top-2 left-2 bg-red-600 text-white px-2 py-1 rounded text-xs font-medium">
+                    YouTube
+                  </div>
+                </div>
+                <div className="p-4">
+                  <Badge
+                    className={`mb-2 ${
+                      lesson.level === "Beginner"
+                        ? "bg-green-100 text-green-800 hover:bg-green-200"
+                        : lesson.level === "Intermediate"
+                          ? "bg-blue-100 text-blue-800 hover:bg-blue-200"
+                          : "bg-purple-100 text-purple-800 hover:bg-purple-200"
+                    }`}
+                  >
+                    {lesson.level}
+                  </Badge>
+                  <h3
+                    className="font-medium line-clamp-2 h-12 cursor-pointer hover:underline"
+                    onClick={() => openYouTubeVideo(lesson.videoId)}
+                  >
+                    {lesson.title}
+                  </h3>
+                  <div className="mt-1 text-sm text-muted-foreground">{lesson.channelName}</div>
+                  <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{lesson.description}</p>
+                </div>
+              </CardContent>
+              <CardFooter className="p-4 pt-0">
+                <Button className="w-full" asChild>
+                  <a href={`https://www.youtube.com/watch?v=${lesson.videoId}`} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    Watch on YouTube
+                  </a>
+                </Button>
+              </CardFooter>
+            </Card>
+          ))}
+        </div>
+      ) : (
         <div className="text-center py-12">
-          <h3 className="text-lg font-semibold mb-2">No lessons found</h3>
-          <p className="text-muted-foreground">Try adjusting your search criteria or filters</p>
+          <h3 className="text-lg font-medium mb-2">No lessons found</h3>
+          <p className="text-muted-foreground mb-4">Try adjusting your search to find what you're looking for.</p>
+          <Button variant="outline" onClick={() => {
+            setSearchQuery("")
+            setSelectedLevel("All")
+          }}>
+            Clear Filters
+          </Button>
         </div>
       )}
     </div>

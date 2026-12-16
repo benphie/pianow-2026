@@ -58,56 +58,6 @@ export interface Teacher {
   updatedAt: string
 }
 
-export interface Product {
-  id: string
-  name: string
-  description: string
-  price: number
-  originalPrice?: number
-  category: 'piano' | 'guitar' | 'drums' | 'audio' | 'accessories' | 'instruments'
-  images: string[]
-  inStock: boolean
-  stockQuantity?: number
-  brand?: string
-  rating?: number
-  reviews?: number
-  createdAt: string
-  updatedAt: string
-}
-
-export interface CartItem {
-  productId: string
-  quantity: number
-}
-
-export interface Cart {
-  userId: string
-  items: CartItem[]
-  updatedAt: string
-}
-
-export interface Order {
-  id: string
-  userId: string
-  items: Array<{
-    productId: string
-    productName: string
-    quantity: number
-    price: number
-  }>
-  total: number
-  status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled'
-  shippingAddress?: {
-    street: string
-    city: string
-    state: string
-    zipCode: string
-    country: string
-  }
-  createdAt: string
-  updatedAt: string
-}
-
 export interface TeacherApplication {
   id: string
   userId?: string

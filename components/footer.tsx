@@ -20,7 +20,7 @@ export default function Footer() {
     <>
       <footer className="border-t bg-purple-100/95">
         <div className="container mx-auto px-4 py-12">
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-8 md:grid-cols-3">
             {/* Brand */}
             <div className="space-y-4">
               <div className="flex items-center">
@@ -31,7 +31,7 @@ export default function Footer() {
                 />
               </div>
               <p className="text-sm text-muted-foreground">
-                Learn, shop, and connect with music lovers worldwide. Your complete platform for musical education and growth.
+                Learn and connect with music lovers worldwide. Your platform for musical education and growth.
               </p>
             </div>
 
@@ -41,12 +41,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               <li>
                 <Link href="/lessons" className="text-muted-foreground hover:text-purple-700 transition-colors">
-                  Video Lessons
-                </Link>
-              </li>
-              <li>
-                <Link href="/lessons/youtube" className="text-muted-foreground hover:text-purple-700 transition-colors">
-                  YouTube Lessons
+                  Lessons
                 </Link>
               </li>
               <li>
@@ -57,38 +52,6 @@ export default function Footer() {
               <li>
                 <Link href="/teachers" className="text-muted-foreground hover:text-purple-700 transition-colors">
                   Find Teachers
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Shop */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-purple-900">Shop</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/shop" className="text-muted-foreground hover:text-purple-700 transition-colors">
-                  All Products
-                </Link>
-              </li>
-              <li>
-                <Link href="/shop/pianos" className="text-muted-foreground hover:text-purple-700 transition-colors">
-                  Pianos
-                </Link>
-              </li>
-              <li>
-                <Link href="/shop/guitars" className="text-muted-foreground hover:text-purple-700 transition-colors">
-                  Guitars
-                </Link>
-              </li>
-              <li>
-                <Link href="/shop/drums" className="text-muted-foreground hover:text-purple-700 transition-colors">
-                  Drums
-                </Link>
-              </li>
-              <li>
-                <Link href="/shop/audio" className="text-muted-foreground hover:text-purple-700 transition-colors">
-                  Audio Equipment
                 </Link>
               </li>
             </ul>

@@ -54,24 +54,24 @@ test('no invented teachers are shown before anyone has joined', async ({ page })
   expect((await page.goto('/teachers/1'))?.status()).toBe(404)
 })
 
-test('every lesson opens the lesson it names, without invented teachers or students', async ({ page }) => {
-  test.slow() // Opens many pages
+test('lessons are the YouTube lessons, and the old addresses lead to them', async ({ page }) => {
   await signUpAsAnyone(page)
-  await page.goto('/lessons')
-  await expect(page.getByText(/students|with Jazz Master/)).toHaveCount(0)
-  const links = await page
-    .locator('main a[href^="/lessons/"]')
-    .evaluateAll(all => all.map(link => ({ href: link.getAttribute('href')!, title: link.textContent!.trim() })))
-  expect(links).toHaveLength(11)
+  await page.goto('/lessons/youtube')
+  await expect(page).toHaveURL('/lessons')
+  await expect(page.locator('h1')).toHaveText('Lessons')
 
-  for (const { href, title } of links) {
-    await page.goto(href)
-    await expect(page.locator('h1')).toHaveText(title)
-  }
+  const watchLinks = page.getByRole('link', { name: 'Watch on YouTube' })
+  await expect(watchLinks).toHaveCount(43)
+  const hrefs = await watchLinks.evaluateAll(all => all.map(link => link.getAttribute('href')!))
+  expect(hrefs.every(href => /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(href))).toBe(true)
+  await expect(page.locator('video')).toHaveCount(0)
 
-  await expect(page.getByText(/Sarah Johnson|students/)).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Download' })).toHaveCount(0)
-  expect((await page.goto('/lessons/999'))?.status()).toBe(404)
+  const beginner = page.getByRole('button', { name: /^Beginner/ })
+  await waitForHydration(beginner)
+  await beginner.click()
+  await expect(watchLinks).toHaveCount(23)
+
+  expect((await page.goto('/lessons/1'))?.status()).toBe(404)
 })
 
 test('the live page does not list sessions that are not happening', async ({ page }) => {
@@ -99,11 +99,8 @@ test('careers keeps its guides and checklist, but lists no jobs and asks for no 
   await expect(video).toBeChecked()
 })
 
-test('a new member starts with an empty cart and practice log, and the tracker shows only what they log', async ({ page }) => {
+test('a new member starts with an empty practice log, and the tracker shows only what they log', async ({ page }) => {
   await signUp(page, `blank-slate-${Date.now()}@test.dev`, 'correct-horse-battery')
-  await page.goto('/cart')
-  await expect(page.getByText('Your cart is empty')).toBeVisible()
-
   await page.goto('/lessons/tracker')
   const analytics = page.getByRole('tab', { name: 'Analytics' })
   await waitForHydration(analytics)
@@ -366,29 +363,22 @@ test('plain-text passwords left by the old version are cleared', async ({ page }
     .toBeNull()
 })
 
-test('a new visitor can sign up, add a product and reach checkout', async ({ page }) => {
+test('a new visitor can sign up and finds no shop', async ({ page }) => {
   const pageErrors: string[] = []
   page.on('pageerror', error => pageErrors.push(error.message))
 
   await signUp(page, `smoke-${Date.now()}@test.dev`, 'correct-horse-battery')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learn to play, one lesson at a time.')
+  await expect(page.locator('a[href^="/shop"], a[href="/cart"]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Shop' })).toHaveCount(0)
 
-  await page.goto('/shop/product/yamaha-p-125-digital-piano')
-  const addToCart = page.getByRole('button', { name: 'Add to Cart' })
-  await waitForHydration(addToCart)
-  await addToCart.click()
-
-  await page.goto('/cart')
-  await expect(page.getByRole('heading', { name: 'Yamaha P-125 Digital Piano' })).toBeVisible()
-
-  await page.getByRole('button', { name: 'Proceed to Checkout' }).click()
-  await expect(page).toHaveURL('/checkout')
-  await expect(page.getByRole('heading', { name: 'Checkout', exact: true })).toBeVisible()
-  await expect(page.getByText('Yamaha P-125 Digital Piano')).toBeVisible()
-  await expect(page.getByText('Online payments are coming soon')).toBeVisible()
-  await expect(page.locator('main input')).toHaveCount(0)
+  for (const path of ['/shop', '/shop/pianos', '/shop/product/yamaha-p-125-digital-piano', '/cart', '/checkout']) {
+    expect((await page.goto(path))?.status()).toBe(404)
+  }
 
   await page.goto('/account/profile')
   await expect(page.getByRole('tab', { name: 'Security' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Orders' })).toHaveCount(0)
   await expect(page.getByText('Payment Methods')).toHaveCount(0)
 
   expect(pageErrors).toEqual([])
@@ -410,48 +400,3 @@ for (const path of ['/checkout/success', '/lessons/payment/success']) {
     expect(response?.status()).toBe(404)
   })
 }
-
-test('the shop shows no ratings or reviews, because nobody can leave one', async ({ page }) => {
-  await signUpAsAnyone(page)
-  for (const path of ['/shop', '/shop/pianos', '/shop/product/yamaha-cp88-stage-piano']) {
-    await page.goto(path)
-    await expect(page.locator('h1').first()).toBeVisible()
-    await expect(page.locator('main .lucide-star')).toHaveCount(0)
-    await expect(page.locator('main').getByText(/⭐|reviews/i)).toHaveCount(0)
-  }
-})
-
-const shopSections = ['/shop', '/shop/pianos', '/shop/guitars', '/shop/drums', '/shop/audio', '/shop/accessories', '/shop/instruments']
-
-test('products open their own page from every part of the shop and the home page', async ({ page }) => {
-  test.slow() // Opens many pages
-  await signUpAsAnyone(page)
-  for (const path of ['/', ...shopSections]) {
-    await page.goto(path)
-    const titles = page.locator('main a[href^="/shop/product/"]').filter({ has: page.locator('h3') })
-    await expect(titles.first()).toBeVisible()
-    const products = await titles.evaluateAll(links =>
-      links.map(link => ({ href: link.getAttribute('href')!, name: link.querySelector('h3')!.textContent!.trim() }))
-    )
-
-    for (const { href, name } of [products[0], products[products.length - 1]]) {
-      await page.goto(href)
-      await expect(page.locator('h1')).toHaveText(name)
-    }
-  }
-})
-
-test('products from different shop sections stay separate in the cart', async ({ page }) => {
-  await signUpAsAnyone(page)
-  const names: string[] = []
-  for (const path of ['/shop/drums', '/shop/guitars']) {
-    await page.goto(path)
-    const add = page.getByRole('button', { name: 'Add to Cart' }).first()
-    await waitForHydration(add)
-    names.push((await page.locator('main a[href^="/shop/product/"] h3').first().textContent())!.trim())
-    await add.click()
-  }
-
-  await page.goto('/cart')
-  for (const name of names) await expect(page.getByRole('heading', { name })).toBeVisible()
-})

@@ -15,7 +15,7 @@ test('a visitor who is not logged in sees the landing page and nothing else', as
   expect(links.filter(href => !href.startsWith('/auth/') && !href.startsWith('tel:'))).toEqual([])
   await expect(page.getByRole('button', { name: /Notifications|Search|Shop/ })).toHaveCount(0)
 
-  for (const path of ['/shop', '/cart', '/careers', '/blog', '/lessons', '/account/notifications', '/checkout']) {
+  for (const path of ['/teachers', '/lessons/tracker', '/careers', '/blog', '/lessons', '/account/notifications']) {
     await page.goto(path)
     await expect(page).toHaveURL(`/?redirect=${encodeURIComponent(path)}`)
   }
@@ -37,13 +37,13 @@ test('a visitor can play the whole tune, and a wrong key does not count', async 
 })
 
 test('someone who follows a link to a locked page gets there after signing up', async ({ page }) => {
-  await page.goto('/shop/pianos')
+  await page.goto('/teachers/apply')
   await expect(page.getByText('That page is for members.')).toBeVisible()
 
   // The destination survives going to the login page first and changing their mind
   await page.getByRole('link', { name: 'Log in' }).first().click()
   await page.getByRole('link', { name: 'Create an account' }).click()
-  await expect(page).toHaveURL('/auth/signup?redirect=%2Fshop%2Fpianos')
+  await expect(page).toHaveURL('/auth/signup?redirect=%2Fteachers%2Fapply')
   await expect(page.getByText('Continue as Guest')).toHaveCount(0)
 
   await waitForHydration(page.locator('#name'))
@@ -54,7 +54,7 @@ test('someone who follows a link to a locked page gets there after signing up', 
   await page.check('#terms')
   await page.getByRole('button', { name: 'Create Account' }).click()
 
-  await expect(page).toHaveURL('/shop/pianos')
+  await expect(page).toHaveURL('/teachers/apply')
   await expect(page.getByText('Account Created').first()).toBeVisible()
 })
 
@@ -68,8 +68,8 @@ test('logging out locks everything again', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Sign Out' }).click()
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your first tune is fifteen notes long.')
-  await page.goto('/cart')
-  await expect(page).toHaveURL('/?redirect=%2Fcart')
+  await page.goto('/lessons')
+  await expect(page).toHaveURL('/?redirect=%2Flessons')
 })
 
 test('a tap on the login and signup links works while the page is still starting up', async ({ page }) => {
@@ -79,7 +79,7 @@ test('a tap on the login and signup links works while the page is still starting
     await scriptsMayStart
     await route.continue()
   })
-  await page.goto('/?redirect=%2Fshop', { waitUntil: 'commit' })
+  await page.goto('/?redirect=%2Flessons', { waitUntil: 'commit' })
 
   // A link replaced between press and release loses the tap
   const links = page.locator('a[href^="/auth/"]')
@@ -87,7 +87,7 @@ test('a tap on the login and signup links works while the page is still starting
   await links.evaluateAll(nodes => nodes.forEach(node => node.setAttribute('data-original', '')))
   startScripts()
 
-  await expect(page.locator('a[href="/auth/login?redirect=%2Fshop"]').first()).toBeVisible()
+  await expect(page.locator('a[href="/auth/login?redirect=%2Flessons"]').first()).toBeVisible()
   await waitForHydration(links.first())
   await expect(page.locator('a[href^="/auth/"]:not([data-original])')).toHaveCount(0)
 })

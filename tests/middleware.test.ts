@@ -20,7 +20,7 @@ describe('a signed-out visitor', () => {
     expect(visit('/').headers.get('x-middleware-rewrite')).toBe('http://localhost/welcome')
   })
 
-  it.each(['/shop', '/cart', '/careers', '/blog/some-post', '/live', '/account/notifications', '/no-such-page'])(
+  it.each(['/lessons', '/teachers', '/careers', '/blog/some-post', '/live', '/account/notifications', '/no-such-page'])(
     'is sent from %s to the landing page, which remembers where they were going',
     path => {
       const response = visit(path)
@@ -40,29 +40,29 @@ describe('a signed-out visitor', () => {
     expect(letThrough(visit(path))).toBe(true)
   })
 
-  it.each(['/api/products', '/api/lessons', '/api/teachers'])('gets no data from %s', path => {
+  it.each(['/api/lessons', '/api/teachers', '/api/practice'])('gets no data from %s', path => {
     expect(visit(path).status).toBe(401)
   })
 
   it('is not let in by a forged or expired session', () => {
-    expect(visit('/shop', { cookie: 'not-a-real-token' }).status).toBe(307)
-    expect(visit('/api/products', { bearer: 'not-a-real-token' }).status).toBe(401)
+    expect(visit('/lessons', { cookie: 'not-a-real-token' }).status).toBe(307)
+    expect(visit('/api/lessons', { bearer: 'not-a-real-token' }).status).toBe(401)
   })
 })
 
 describe('a member', () => {
-  it.each(['/', '/shop', '/cart', '/api/products'])('can open %s', path => {
+  it.each(['/', '/lessons', '/teachers', '/api/lessons'])('can open %s', path => {
     expect(letThrough(visit(path, { cookie: token }))).toBe(true)
   })
 
   it('can use the API with a token instead of a cookie', () => {
-    expect(letThrough(visit('/api/products', { bearer: token }))).toBe(true)
+    expect(letThrough(visit('/api/lessons', { bearer: token }))).toBe(true)
   })
 
   it('goes straight in from the login page', () => {
-    const response = visit('/auth/login?redirect=%2Fshop', { cookie: token })
+    const response = visit('/auth/login?redirect=%2Fteachers', { cookie: token })
 
-    expect(response.headers.get('location')).toBe('http://localhost/shop')
+    expect(response.headers.get('location')).toBe('http://localhost/teachers')
   })
 
   it('cannot be sent to another site from the login page', () => {
@@ -79,11 +79,11 @@ describe('a member', () => {
 describe('which addresses are checked', () => {
   const checked = (url: string) => doesMiddlewareMatch({ config, nextConfig: {}, url })
 
-  it.each(['/', '/shop', '/api/products', '/video%20lessons/12yu.mp4'])('checks %s', url => {
+  it.each(['/', '/lessons', '/api/lessons', '/24.mp3'])('checks %s', url => {
     expect(checked(url)).toBe(true)
   })
 
-  it.each(['/pianow-logo.png', '/home/lesson-jazz.jpg', '/_next/static/chunks/main.js'])('skips %s', url => {
+  it.each(['/pianow-logo.png', '/home/piano-practice-room.jpg', '/_next/static/chunks/main.js'])('skips %s', url => {
     expect(checked(url)).toBe(false)
   })
 })

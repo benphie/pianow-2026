@@ -129,77 +129,6 @@ Update a lesson (requires authentication).
 #### DELETE `/api/lessons/[id]`
 Delete a lesson (requires authentication).
 
-### Products
-
-#### GET `/api/products`
-Get all products. Optionally filter by category.
-
-**Query Parameters:**
-- `category`: Filter by category (piano, guitar, drums, audio, accessories, instruments)
-
-**Example:**
-```
-GET /api/products?category=piano
-```
-
-#### GET `/api/products/[id]`
-Get a specific product by ID.
-
-#### POST `/api/products`
-Create a new product (requires authentication).
-
-### Cart
-
-#### GET `/api/cart`
-Get user's cart (requires authentication).
-
-#### POST `/api/cart`
-Add item to cart (requires authentication).
-
-**Request Body:**
-```json
-{
-  "productId": "1",
-  "quantity": 2
-}
-```
-
-#### PUT `/api/cart`
-Update cart items (requires authentication).
-
-**Request Body:**
-```json
-{
-  "items": [
-    {
-      "productId": "1",
-      "quantity": 3
-    }
-  ]
-}
-```
-
-### Orders
-
-#### GET `/api/orders`
-Get user's orders (requires authentication).
-
-#### POST `/api/orders`
-Create a new order from cart (requires authentication).
-
-**Request Body:**
-```json
-{
-  "shippingAddress": {
-    "street": "123 Main St",
-    "city": "New York",
-    "state": "NY",
-    "zipCode": "10001",
-    "country": "USA"
-  }
-}
-```
-
 ### Teachers
 
 #### GET `/api/teachers`
@@ -210,19 +139,7 @@ Create a new teacher profile (requires authentication).
 
 ## Database
 
-Currently using JSON file storage in the `data/` directory. Files are:
-- `users.json` - User accounts
-- `lessons.json` - Lesson data
-- `teachers.json` - Teacher profiles
-- `products.json` - Product catalog
-- `orders.json` - Order history
-- `carts.json` - Shopping carts
-
-**Note:** The `data/` directory is gitignored. For production, consider migrating to:
-- MongoDB
-- PostgreSQL
-- MySQL
-- Or any other database solution
+The API stores its data in Supabase. See `SUPABASE-SETUP.md` to set it up. Without Supabase settings, a local copy keeps data in memory until it restarts; the live site refuses to run without them.
 
 ## Environment Variables
 
@@ -260,18 +177,6 @@ import { apiClient } from '@/lib/api-client'
 // Login
 const { user, token } = await apiClient.login('user@example.com', 'password')
 
-// Get products
-const { products } = await apiClient.getProducts('piano')
-
-// Add to cart
-await apiClient.addToCart('product-id', 2)
-
-// Create order
-const { order } = await apiClient.createOrder({
-  street: '123 Main St',
-  city: 'New York',
-  state: 'NY',
-  zipCode: '10001',
-  country: 'USA'
-})
+// Get lessons
+const { lessons } = await apiClient.getLessons()
 ```

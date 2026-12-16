@@ -1,7 +1,6 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import FeaturedProducts from "@/components/featured-products"
-import NewReleases from "@/components/new-releases"
+import FirstLessons from "@/components/home/first-lessons"
 import { TryTheKeys } from "@/components/home/try-the-keys"
 
 const textLink = "font-semibold text-purple-700 underline-offset-4 hover:underline dark:text-purple-300"
@@ -9,7 +8,7 @@ const textLink = "font-semibold text-purple-700 underline-offset-4 hover:underli
 const places = [
   {
     title: "Lessons",
-    text: "Video lessons from your first notes to jazz improvisation and worship playing.",
+    text: "Free video lessons on YouTube, from your first notes to jazz improvisation and worship playing.",
     href: "/lessons",
     linkText: "Find a lesson",
   },
@@ -24,12 +23,6 @@ const places = [
     text: "Live lessons and workshops, listed here once they're scheduled.",
     href: "/live",
     linkText: "See live sessions",
-  },
-  {
-    title: "Shop",
-    text: "Pianos, keyboards, guitars, drums and the gear that goes with them.",
-    href: "/shop",
-    linkText: "Visit the shop",
   },
 ]
 
@@ -56,13 +49,10 @@ export default function HomePage() {
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
               Video lessons from your first notes to jazz improvisation and worship playing.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <div className="mt-8">
               <Button asChild size="lg" className="h-12 px-6 text-base">
                 <Link href="/lessons">Browse lessons</Link>
               </Button>
-              <Link href="/shop" className={`text-base ${textLink}`}>
-                Visit the shop
-              </Link>
             </div>
           </div>
           <div className="lg:col-span-5">
@@ -93,7 +83,7 @@ export default function HomePage() {
 
       <section className="container mx-auto px-4 py-16 lg:py-24">
         <h2 className="text-3xl font-semibold sm:text-4xl">What you&apos;ll find here</h2>
-        <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {places.map(place => (
             <div key={place.title} className="border-t-2 border-gold-400 pt-5">
               <h3 className="font-display text-2xl font-semibold">{place.title}</h3>
@@ -108,8 +98,8 @@ export default function HomePage() {
 
       <section className="bg-muted py-16 lg:py-24">
         <div className="container mx-auto px-4">
-          <SectionHeading title="New lessons" href="/lessons" linkText="All lessons" />
-          <NewReleases />
+          <SectionHeading title="Start here" href="/lessons" linkText="All lessons" />
+          <FirstLessons />
         </div>
       </section>
 
@@ -127,14 +117,7 @@ export default function HomePage() {
       </section>
 
       <section className="bg-muted py-16 lg:py-24">
-        <div className="container mx-auto px-4">
-          <SectionHeading title="From the shop" href="/shop" linkText="All products" />
-          <FeaturedProducts />
-        </div>
-      </section>
-
-      <section className="container mx-auto px-4 py-16 lg:py-24">
-        <div className="max-w-2xl">
+        <div className="container mx-auto max-w-2xl px-4 lg:max-w-none">
           <h2 className="text-4xl font-semibold sm:text-5xl">Start with a free lesson.</h2>
           <p className="mt-4 text-lg text-muted-foreground">Pick one, press play, and go at your own pace.</p>
           <Button asChild size="lg" className="mt-8 h-12 px-6 text-base">

@@ -14,7 +14,6 @@ interface ConditionalLayoutProps {
 const ACCOUNT_PREFIXES = [
   '/account',
   '/admin',
-  '/checkout',
   '/lessons/tracker',
 ]
 

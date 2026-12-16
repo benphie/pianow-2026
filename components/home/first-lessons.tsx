@@ -1,37 +1,35 @@
-import Link from "next/link"
-import { lessons } from "@/lib/lesson-catalog"
+import { youtubeLessons } from "@/lib/youtube-lessons"
 
-// Still images are used because frames taken from the current lesson videos don't show the lessons
-const images: Record<number, string> = {
-  1: "/home/lesson-jazz.jpg",
-  2: "/home/lesson-melodies.jpg",
-  4: "/home/lesson-arpeggios.jpg",
-}
+// The first beginner lessons, as a place to start
+const firstLessons = youtubeLessons.filter(lesson => lesson.level === "Beginner").slice(0, 3)
 
-export default function NewReleases() {
+export default function FirstLessons() {
   return (
     <div className="grid gap-10 md:grid-cols-3 md:gap-8">
-      {lessons.filter(lesson => lesson.id in images).map(lesson => (
-        <Link
+      {firstLessons.map(lesson => (
+        <a
           key={lesson.id}
-          href={`/lessons/${lesson.id}`}
+          href={`https://www.youtube.com/watch?v=${lesson.videoId}`}
+          target="_blank"
+          rel="noopener noreferrer"
           className="group block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-muted"
         >
           <img
-            src={images[lesson.id]}
+            src={lesson.thumbnail}
             alt=""
-            width={960}
-            height={540}
+            width={1280}
+            height={720}
             loading="lazy"
             className="aspect-video w-full rounded-md bg-purple-950 object-cover"
           />
           <p className="mt-4 text-sm text-muted-foreground">
-            {lesson.level}, {lesson.duration}
+            {lesson.channelName}, {lesson.duration}
           </p>
           <h3 className="mt-1 text-lg font-semibold leading-snug group-hover:text-purple-700 dark:group-hover:text-purple-300">
             {lesson.title}
+            <span className="sr-only"> (opens YouTube)</span>
           </h3>
-        </Link>
+        </a>
       ))}
     </div>
   )

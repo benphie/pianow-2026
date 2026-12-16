@@ -161,47 +161,6 @@ export class ApiClient {
     return this.request<{ lesson: any }>(`/lessons/${id}`)
   }
 
-  // Products
-  async getProducts(category?: string) {
-    const url = category ? `/products?category=${category}` : '/products'
-    return this.request<{ products: any[] }>(url)
-  }
-
-  async getProduct(id: string) {
-    return this.request<{ product: any }>(`/products/${id}`)
-  }
-
-  // Cart
-  async getCart() {
-    return this.request<{ cart: any }>('/cart')
-  }
-
-  async addToCart(productId: string, quantity: number) {
-    return this.request<{ cart: any }>('/cart', {
-      method: 'POST',
-      body: JSON.stringify({ productId, quantity }),
-    })
-  }
-
-  async updateCart(items: Array<{ productId: string; quantity: number }>) {
-    return this.request<{ cart: any }>('/cart', {
-      method: 'PUT',
-      body: JSON.stringify({ items }),
-    })
-  }
-
-  // Orders
-  async getOrders() {
-    return this.request<{ orders: any[] }>('/orders')
-  }
-
-  async createOrder(shippingAddress?: any) {
-    return this.request<{ order: any }>('/orders', {
-      method: 'POST',
-      body: JSON.stringify({ shippingAddress }),
-    })
-  }
-
   // Teachers
   async getTeachers() {
     return this.request<{ teachers: any[] }>('/teachers')

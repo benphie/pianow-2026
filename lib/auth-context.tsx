@@ -41,6 +41,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         Object.keys(localStorage)
           .filter(key => key.startsWith('pianow_user_password_'))
           .forEach(key => localStorage.removeItem(key))
+        // The shop has closed, so a cart kept from it is no longer used
+        localStorage.removeItem('pianow_cart')
 
         // The server has already decided this visitor is signed out, so a login kept in this browser is out of date
         if (isSignedOutPage) {

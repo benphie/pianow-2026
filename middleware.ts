@@ -6,7 +6,7 @@ import { safeRedirect } from '@/lib/safe-redirect'
 // Checking here means a locked page is never sent to a signed-out visitor.
 export const config = {
   runtime: 'nodejs',
-  // Images and build files are skipped; the lesson videos are not
+  // Images and build files are skipped; other files, such as audio and video, are not
   matcher: ['/((?!_next/|.*\\.(?:avif|gif|ico|jpe?g|png|svg|webp)$).*)'],
 }
 

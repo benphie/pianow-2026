@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { addToCart, getStoredCart } from '@/lib/cart'
 import { addNotification, getStoredNotifications } from '@/lib/notifications'
 import { addPracticeSession, calculatePracticeStats, getStoredPracticeSessions, minutesByDay } from '@/lib/practice'
 
@@ -17,8 +16,7 @@ beforeEach(() => {
 const session = (date: string, duration = 30) => ({ id: date, date, duration, instrument: 'Piano', lesson: 'Scales' })
 
 describe('someone visiting for the first time', () => {
-  it('has an empty cart, no notifications and no practice history', () => {
-    expect(getStoredCart()).toEqual([])
+  it('has no notifications and no practice history', () => {
     expect(getStoredNotifications()).toEqual([])
     expect(getStoredPracticeSessions()).toEqual([])
   })
@@ -30,19 +28,6 @@ describe('someone visiting for the first time', () => {
 
 // Earlier versions saved the same invented entries in every browser
 describe('a browser that still holds the old sample entries', () => {
-  it('keeps only the products the visitor added', () => {
-    storage.set('pianow_cart', JSON.stringify([
-      { id: 'yamaha-p125', name: 'Yamaha P-125 Digital Piano', price: 899, quantity: 1 },
-      { id: 'ath-m50x', name: 'Audio-Technica ATH-M50x Headphones', price: 169, quantity: 1 },
-      { id: 4, name: 'Roland FP-30X', price: 799, quantity: 2 },
-    ]))
-
-    expect(getStoredCart().map(item => item.id)).toEqual([4])
-
-    addToCart({ id: 5, name: 'Korg', price: 10 })
-    expect(JSON.parse(storage.get('pianow_cart')!).map((item: { id: unknown }) => item.id)).toEqual([4, 5])
-  })
-
   it('keeps only notifications about things that happened', () => {
     storage.set('pianow_notifications', JSON.stringify([{ id: 'notif-1' }, { id: 'notif-2' }, { id: 'notif-5' }]))
     expect(getStoredNotifications()).toEqual([])

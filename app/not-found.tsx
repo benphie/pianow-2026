@@ -21,10 +21,10 @@ export default function NotFound() {
             Back to Home
           </Button>
         </Link>
-        <Link href="/shop">
+        <Link href="/lessons">
           <Button variant="outline" className="border-purple-200 hover:bg-purple-50">
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Explore Music Shop
+            Browse Lessons
           </Button>
         </Link>
       </div>

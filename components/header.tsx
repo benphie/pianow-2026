@@ -4,13 +4,12 @@ import { useState, useEffect } from "react"
 import { useTheme } from "next-themes"
 import { useRouter } from "next/navigation"
 import { 
-  Search, Bell, ShoppingCart, Sun, Moon, User, LogOut, BookOpen, 
-  ShoppingBag, Users, Play, CheckCircle, Gift, MessageSquare, Clock, 
+  Search, Bell, Sun, Moon, User, LogOut, BookOpen, 
+  Users, CheckCircle, Gift, MessageSquare, Clock, 
   GraduationCap, Check, LogIn, Menu, Radio, FileText, Briefcase, ChevronRight 
 } from "lucide-react"
 import Image from "next/image"
 import { getStoredNotifications, markNotificationAsRead, markAllNotificationsAsRead, NotificationItem } from "@/lib/notifications"
-import { getStoredCart, getCartTotalQuantity } from "@/lib/cart"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,32 +45,23 @@ const Header = () => {
   const { resolvedTheme, setTheme } = useTheme()
 
   const [notifications, setNotifications] = useState<NotificationItem[]>([])
-  const [cartCount, setCartCount] = useState<number>(0)
 
   useEffect(() => {
     setMounted(true)
     // Initial sync
     setNotifications(getStoredNotifications())
-    setCartCount(getCartTotalQuantity())
 
     // Event listeners for cross-component and tab sync
     const handleNotifUpdate = () => {
       setNotifications(getStoredNotifications())
     }
-    const handleCartUpdate = () => {
-      setCartCount(getCartTotalQuantity())
-    }
 
     window.addEventListener("pianow_notifications_updated", handleNotifUpdate)
-    window.addEventListener("pianow_cart_updated", handleCartUpdate)
-    window.addEventListener("storage", () => {
-      handleNotifUpdate()
-      handleCartUpdate()
-    })
+    window.addEventListener("storage", handleNotifUpdate)
 
     return () => {
       window.removeEventListener("pianow_notifications_updated", handleNotifUpdate)
-      window.removeEventListener("pianow_cart_updated", handleCartUpdate)
+      window.removeEventListener("storage", handleNotifUpdate)
     }
   }, [])
 
@@ -132,49 +122,13 @@ const Header = () => {
       title: "Lessons",
       href: "/lessons",
       icon: BookOpen,
-      description: "Browse music lessons"
-    },
-    {
-      title: "YouTube Lessons",
-      href: "/lessons/youtube",
-      icon: Play,
-      description: "Watch YouTube lessons"
+      description: "Free lessons on YouTube"
     },
     {
       title: "Teachers",
       href: "/teachers",
       icon: Users,
       description: "Find music teachers"
-    },
-    {
-      title: "Shop - All Products",
-      href: "/shop",
-      icon: ShoppingBag,
-      description: "Browse all products"
-    },
-    {
-      title: "Shop - Pianos",
-      href: "/shop/pianos",
-      icon: ShoppingBag,
-      description: "Browse pianos and keyboards"
-    },
-    {
-      title: "Shop - Guitars",
-      href: "/shop/guitars",
-      icon: ShoppingBag,
-      description: "Browse guitars"
-    },
-    {
-      title: "Shop - Drums",
-      href: "/shop/drums",
-      icon: ShoppingBag,
-      description: "Browse drums"
-    },
-    {
-      title: "Shop - Audio Equipment",
-      href: "/shop/audio",
-      icon: ShoppingBag,
-      description: "Browse audio equipment"
     },
   ]
 
@@ -200,37 +154,9 @@ const Header = () => {
             <Link href="/lessons" className="text-purple-900 dark:text-purple-100 hover:text-purple-600 dark:hover:text-purple-300 font-semibold text-sm transition-colors">
               Lessons
             </Link>
-            <Link href="/lessons/youtube" className="text-purple-900 dark:text-purple-100 hover:text-purple-600 dark:hover:text-purple-300 font-semibold text-sm transition-colors">
-              YouTube Lessons
-            </Link>
             <Link href="/teachers" className="text-purple-900 dark:text-purple-100 hover:text-purple-600 dark:hover:text-purple-300 font-semibold text-sm transition-colors">
               Teachers
             </Link>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="text-purple-900 dark:text-purple-100 hover:text-purple-600 dark:hover:text-purple-300 font-semibold text-sm transition-colors flex items-center gap-1">
-                  Shop
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
-                <DropdownMenuItem onClick={() => handleNavigate("/shop")} className="cursor-pointer font-medium">
-                  All Products
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => handleNavigate("/shop/pianos")} className="cursor-pointer">
-                  Pianos & Keyboards
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleNavigate("/shop/guitars")} className="cursor-pointer">
-                  Guitars & Bass
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleNavigate("/shop/drums")} className="cursor-pointer">
-                  Drums & Percussion
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleNavigate("/shop/audio")} className="cursor-pointer">
-                  Audio & Recording
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
             <Link href="/live" className="text-purple-900 dark:text-purple-100 hover:text-purple-600 dark:hover:text-purple-300 font-semibold text-sm transition-colors">
               Live
             </Link>
@@ -340,25 +266,6 @@ const Header = () => {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Shopping Cart Button */}
-          <Button
-            asChild
-            variant="ghost"
-            size="icon"
-            className="text-gray-700 dark:text-gray-200 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/40 relative"
-            aria-label="Shopping Cart"
-            id="header-cart-btn"
-          >
-            <Link href="/cart">
-              <ShoppingCart className="h-5 w-5" />
-              {mounted && cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-purple-600 text-white text-[11px] font-bold rounded-full h-4 w-4 min-w-4 flex items-center justify-center shadow-xs">
-                  {cartCount > 99 ? "99+" : cartCount}
-                </span>
-              )}
-            </Link>
-          </Button>
-
           {/* Theme Toggle Button (Desktop & Tablet) */}
           <Button
             variant="ghost"
@@ -449,10 +356,6 @@ const Header = () => {
                     Teacher applications
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem onClick={() => handleNavigate("/shop")} className="cursor-pointer font-medium py-2">
-                  <ShoppingBag className="h-4 w-4 mr-2.5 text-purple-600" />
-                  Music Store
-                </DropdownMenuItem>
 
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout} className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/30 cursor-pointer font-semibold py-2">
@@ -558,7 +461,7 @@ const Header = () => {
                   ) : (
                     <div className="space-y-2.5">
                       <p className="text-xs text-muted-foreground font-medium">
-                        Access your music lessons, practice tracker, and instruments store.
+                        Access your music lessons and practice tracker.
                       </p>
                       <div className="flex flex-col gap-2">
                         <Button
@@ -608,16 +511,6 @@ const Header = () => {
                     <ChevronRight className="h-4 w-4 text-gray-400" />
                   </button>
                   <button
-                    onClick={() => { handleNavigate("/lessons/youtube"); setMobileMenuOpen(false) }}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-purple-700 text-left transition-colors"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Play className="h-4 w-4 text-red-500" />
-                      YouTube Lessons
-                    </span>
-                    <ChevronRight className="h-4 w-4 text-gray-400" />
-                  </button>
-                  <button
                     onClick={() => { handleNavigate("/teachers"); setMobileMenuOpen(false) }}
                     className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-purple-700 text-left transition-colors"
                   >
@@ -627,42 +520,6 @@ const Header = () => {
                     </span>
                     <ChevronRight className="h-4 w-4 text-gray-400" />
                   </button>
-                  <button
-                    onClick={() => { handleNavigate("/shop"); setMobileMenuOpen(false) }}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-purple-700 text-left transition-colors"
-                  >
-                    <span className="flex items-center gap-2">
-                      <ShoppingBag className="h-4 w-4 text-purple-600" />
-                      Music Instruments Store
-                    </span>
-                    <ChevronRight className="h-4 w-4 text-gray-400" />
-                  </button>
-                  <div className="pl-6 space-y-1">
-                    <button
-                      onClick={() => { handleNavigate("/shop/pianos"); setMobileMenuOpen(false) }}
-                      className="w-full text-left px-3 py-1.5 rounded-md text-xs text-muted-foreground hover:text-purple-700 transition-colors"
-                    >
-                      Pianos & Keyboards
-                    </button>
-                    <button
-                      onClick={() => { handleNavigate("/shop/guitars"); setMobileMenuOpen(false) }}
-                      className="w-full text-left px-3 py-1.5 rounded-md text-xs text-muted-foreground hover:text-purple-700 transition-colors"
-                    >
-                      Guitars & Bass
-                    </button>
-                    <button
-                      onClick={() => { handleNavigate("/shop/drums"); setMobileMenuOpen(false) }}
-                      className="w-full text-left px-3 py-1.5 rounded-md text-xs text-muted-foreground hover:text-purple-700 transition-colors"
-                    >
-                      Drums & Percussion
-                    </button>
-                    <button
-                      onClick={() => { handleNavigate("/shop/audio"); setMobileMenuOpen(false) }}
-                      className="w-full text-left px-3 py-1.5 rounded-md text-xs text-muted-foreground hover:text-purple-700 transition-colors"
-                    >
-                      Audio Equipment
-                    </button>
-                  </div>
                   <button
                     onClick={() => { handleNavigate("/live"); setMobileMenuOpen(false) }}
                     className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-purple-50 dark:hover:bg-purple-950/40 hover:text-purple-700 text-left transition-colors"
@@ -715,21 +572,6 @@ const Header = () => {
                       <span>Light Theme</span>
                     </>
                   )}
-                </Button>
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="text-xs text-muted-foreground hover:text-purple-700 dark:hover:text-purple-300 flex items-center gap-1.5"
-                  id="mobile-drawer-cart-btn"
-                >
-                  <Link
-                    href="/cart"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    <ShoppingCart className="h-4 w-4" />
-                    <span>Cart {mounted && cartCount > 0 ? `(${cartCount})` : ""}</span>
-                  </Link>
                 </Button>
               </div>
             </SheetContent>

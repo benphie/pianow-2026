@@ -33,8 +33,6 @@ const text = (max = 200) => z.string().trim().max(max)
 const requiredText = (max = 200) => z.string().trim().min(1).max(max)
 const textList = z.array(text(100)).max(20)
 
-export const MAX_CART_QUANTITY = 99
-
 // Passwords aren't trimmed: spaces are significant. bcrypt only reads the first 72 bytes.
 export const passwordInput = z
   .string()
@@ -56,16 +54,6 @@ export const profileInput = z.object({
   dateOfBirth: z.union([z.literal(''), z.iso.date()]),
   skillLevel: z.enum(['', 'Beginner', 'Intermediate', 'Advanced', 'Professional']),
   instruments: textList,
-})
-
-export const productInput = z.object({
-  name: requiredText(),
-  description: requiredText(5000),
-  price: z.coerce.number().positive().max(1_000_000),
-  category: z.enum(['piano', 'guitar', 'drums', 'audio', 'accessories', 'instruments']),
-  images: z.array(text(2000)).max(20).optional(),
-  brand: text(100).optional(),
-  stockQuantity: z.coerce.number().int().min(0).max(100_000).optional(),
 })
 
 export const lessonInput = z.object({
@@ -90,27 +78,6 @@ export const teacherInput = z.object({
   specialties: textList.optional(),
   education: textList.optional(),
   certifications: textList.optional(),
-})
-
-export const cartItemInput = z.object({
-  productId: requiredText(100),
-  quantity: z.number().int().min(1).max(MAX_CART_QUANTITY),
-})
-
-export const cartInput = z.object({
-  items: z.array(cartItemInput).max(50),
-})
-
-export const orderInput = z.object({
-  shippingAddress: z
-    .object({
-      street: requiredText(),
-      city: requiredText(100),
-      state: text(100),
-      zipCode: text(20),
-      country: requiredText(100),
-    })
-    .optional(),
 })
 
 export const teacherApplicationInput = z.object({

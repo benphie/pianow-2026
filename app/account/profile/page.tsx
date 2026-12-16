@@ -30,7 +30,6 @@ import {
   Bell, 
   Shield, 
   BookOpen, 
-  ShoppingBag,
   Camera,
   Edit3,
   Save,
@@ -438,9 +437,6 @@ export default function ProfilePage() {
               <Link href="/">
                 <Button variant="ghost" size="sm">Back to Home</Button>
               </Link>
-              <Link href="/shop">
-                <Button variant="outline" size="sm">Shop</Button>
-              </Link>
             </div>
           </div>
         </div>
@@ -612,7 +608,7 @@ export default function ProfilePage() {
           {/* Main Content */}
           <div className="lg:col-span-2">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-              <TabsList className="grid w-full grid-cols-5 h-11 bg-muted/80 p-1">
+              <TabsList className="grid w-full grid-cols-4 h-11 bg-muted/80 p-1">
                 <TabsTrigger value="profile" className="flex items-center gap-1.5 text-xs sm:text-sm font-medium">
                   <User className="h-3.5 w-3.5" />
                   <span>Profile</span>
@@ -624,10 +620,6 @@ export default function ProfilePage() {
                 <TabsTrigger value="lessons" className="flex items-center gap-1.5 text-xs sm:text-sm font-medium">
                   <BookOpen className="h-3.5 w-3.5" />
                   <span>Lessons</span>
-                </TabsTrigger>
-                <TabsTrigger value="purchases" className="flex items-center gap-1.5 text-xs sm:text-sm font-medium">
-                  <ShoppingBag className="h-3.5 w-3.5" />
-                  <span>Orders</span>
                 </TabsTrigger>
                 <TabsTrigger value="settings" className="flex items-center gap-1.5 text-xs sm:text-sm font-medium">
                   <Settings className="h-3.5 w-3.5" />
@@ -934,23 +926,6 @@ export default function ProfilePage() {
                         <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white">Browse All Lessons</Button>
                       </Link>
                     </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              {/* PURCHASES TAB */}
-              <TabsContent value="purchases" className="space-y-6">
-                <Card className="border-border">
-                  <CardHeader>
-                    <CardTitle className="text-xl">Purchase & Order History</CardTitle>
-                    <CardDescription>
-                      Track your instruments, accessories, and gear orders
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground py-6 text-center">
-                      You have no orders yet.
-                    </p>
                   </CardContent>
                 </Card>
               </TabsContent>
