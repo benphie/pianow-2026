@@ -118,7 +118,7 @@ describe('teacher ratings', () => {
 
     const html = await listPage()
 
-    expect(html).toContain('Rated 4.5 out of 5 from 2 reviews')
+    expect(html).toContain('role="img" aria-label="Rated 4.5 out of 5 from 2 reviews"')
   })
 
   it('still lists teachers when ratings cannot be loaded', async () => {
@@ -141,10 +141,11 @@ describe('teacher ratings', () => {
 
     const html = await profilePage('teacher-joseph')
 
-    expect(html).toContain('Rated 4.5 out of 5 from 2 reviews')
+    expect(html).toContain('role="img" aria-label="Rated 4.5 out of 5 from 2 reviews"')
     expect(html).toContain('Patient and clear.')
     expect(html).toContain('Sarah')
-    expect(html).toContain('5 out of 5')
+    expect(html).toContain('aria-label="5 out of 5 stars"')
+    expect(html).toContain('aria-label="4 out of 5 stars"')
   })
 })
 

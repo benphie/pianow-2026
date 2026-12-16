@@ -3,6 +3,8 @@ import { requireUser } from '@/lib/api-auth'
 import { getTeacherBookings } from '@/lib/bookings'
 import { getTeachers, getUserById, updateTeacherLessonDetails } from '@/lib/supabase-db'
 import { lessonDetailsInput, parseBody } from '@/lib/validation'
+import { summarizeRatings } from '@/lib/rating-text'
+import { getTeacherReviews } from '@/lib/reviews'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,6 +16,17 @@ async function ownTeacher(request: NextRequest) {
   const teacher = (await getTeachers()).find(candidate => candidate.userId === auth.user.id)
   if (!teacher) return { response: NextResponse.json({ error: "You don't have a teacher profile." }, { status: 403 }) }
   return { teacher }
+}
+
+// The teacher's average rating and newest reviews. Without them the page is still useful, so a failure only leaves them out.
+async function ownReviews(teacherId: string) {
+  try {
+    const reviews = await getTeacherReviews(teacherId)
+    return { rating: summarizeRatings(reviews.map(review => review.rating)), reviews: reviews.slice(0, 5) }
+  } catch (error) {
+    console.error('Could not load reviews for the Teaching page:', error)
+    return {}
+  }
 }
 
 // The teacher's lesson details and every lesson asked of them, with each student's email
@@ -31,6 +44,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       teacher: own.teacher,
       bookings: bookings.map(booking => ({ ...booking, studentEmail: emails.get(booking.studentId) })),
+      ...(await ownReviews(own.teacher.id)),
     })
   } catch (error) {
     console.error('Teaching page error:', error)
