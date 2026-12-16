@@ -165,7 +165,7 @@ export default function MyLessonsPage() {
           <ul className="mt-4 space-y-4">
             {earlier.map(booking => (
               <BookingCard key={booking.id} booking={booking} title={`With ${booking.teacherName}`}>
-                {booking.status === "completed" && !booking.reviewed && booking.teacherId && (
+                {booking.status === "completed" && booking.reviewed === false && booking.teacherId && (
                   <ReviewForm
                     booking={booking}
                     onDone={() =>
